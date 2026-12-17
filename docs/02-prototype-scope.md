@@ -41,7 +41,7 @@ The prototype must prove that the core is fun, and look and feel polished enough
 
 ## Features
 
-- **Screens:** main menu, world and level select, local save with unlocking, settings (sound, music, language).
+- **Screens:** main menu (Play, Settings), level screen, end-of-prototype screen, settings (sound, music, haptics, language). Linear progression with local save; no level select (see [`03-game-design.md`](03-game-design.md)).
 - **Languages:** English and Turkish. Fonts must cover Turkish characters (ğ, ş, İ, ı), and Turkish casing rules (I/ı, İ/i) must not break text.
 - **Font:** Aileron (CC0), reused from the author's previous project, where its Turkish and English coverage was verified. A separate display font for titles may come with the visual identity work.
 - **Controls:** restart level. No undo, since there is no move limit and rotating again fixes a mistake.
@@ -79,6 +79,6 @@ The prototype must prove that the core is fun, and look and feel polished enough
 5. **Tools:**
    - Every prototype level is verified to have a unique solution.
    - The difficulty rating roughly matches what testers feel.
-   - A significant share of levels started from generator output.
+   - At least half of the levels started from generator output.
 6. **Performance:** stable 60 fps on the test phone.
 7. **Portfolio:** README with a GIF; repository leak-scanned and ready to go public.
