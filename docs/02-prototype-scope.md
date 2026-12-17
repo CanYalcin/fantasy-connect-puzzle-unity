@@ -43,6 +43,7 @@ The prototype must prove that the core is fun, and look and feel polished enough
 
 - **Screens:** main menu, world and level select, local save with unlocking, settings (sound, music, language).
 - **Languages:** English and Turkish. Fonts must cover Turkish characters (ğ, ş, İ, ı), and Turkish casing rules (I/ı, İ/i) must not break text.
+- **Font:** Aileron (CC0), reused from the author's previous project, where its Turkish and English coverage was verified. A separate display font for titles may come with the visual identity work.
 - **Controls:** restart level. No undo, since there is no move limit and rotating again fixes a mistake.
 - **Feel:** rotation animation, energy flow, rune-lighting sound, win sound, light haptics.
 - **Magical line style:** channels are not flat strokes. They use a line image with a soft glow and gentle edges, plus a cheap animated shimmer along the line. Unpowered channels stay dim and "wake up" when energy flows. No full-screen effects or heavy particles.
