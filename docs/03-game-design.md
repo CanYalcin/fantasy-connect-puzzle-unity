@@ -27,7 +27,7 @@ A portrait, one-handed logic puzzle on a hex grid: rotate the pieces so that ene
 
 | Decision | Options | Chosen | Why |
 |---|---|---|---|
-| Grid | square / hex | **Hex** | The intended full game is hex; a square prototype would test a different game. Hex gives 13 piece shapes instead of 5. |
+| Grid | square / hex | **Hex** | Hex is the intended grid; a square prototype would test a different game. Hex gives 13 piece shapes instead of 5. |
 | Win rule | all runes lit / no open ends | **No open ends** (with a dev switch for the other) | More constraints, more deduction everywhere; the whole board lights up. To be confirmed by playtesting. |
 | Progression | level select / rolling unlock / linear | **Linear** | Replaying solved logic puzzles has little value. Where testers get stuck is useful data. |
 | Orientation | portrait + landscape / portrait | **Portrait** | One-handed play; levels fit one aspect ratio family. |
