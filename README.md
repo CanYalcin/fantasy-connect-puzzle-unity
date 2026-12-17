@@ -11,6 +11,7 @@ Design research. No game code yet.
 ## Documents
 
 - [`01-competitor-research.md`](docs/01-competitor-research.md): competitor and reference research, playtest findings and the design lessons drawn from them
+- [`02-prototype-scope.md`](docs/02-prototype-scope.md): what the prototype contains, what it leaves out, and how its success is judged
 
 ## AI-assisted development
 
