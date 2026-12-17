@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------
+# Private plans for the commercial version: never committed.
+# Never use `git add -f` in this repository.
+# ---------------------------------------------------------------
+_private/
+
+# ---------------------------------------------------------------
+# Signing keys and credentials: never committed
+# ---------------------------------------------------------------
+*.keystore
+*.jks
+*.p12
+*.pem
+google-services.json
+.env
+.env.*
+
+# ---------------------------------------------------------------
+# Player builds: never committed
+# ---------------------------------------------------------------
+*.apk
+*.aab
+*.symbols.zip
+
+# IDE and tool caches
+.vs/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Unity rules are added together with the Unity project.

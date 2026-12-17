@@ -1,0 +1,23 @@
+# CircuitPuzzle (working title)
+
+An Android-first, grid-based logic puzzle with a fantasy theme: rotate the pieces to route energy from a source to every target.
+
+This repository holds the **prototype** and the design work behind it. It is a portfolio project about game design, code structure and working process.
+
+## Status
+
+Design research. No game code yet.
+
+## Documents
+
+- [`01-competitor-research.md`](docs/01-competitor-research.md): competitor and reference research, playtest findings and the design lessons drawn from them
+
+## AI-assisted development
+
+I develop this project with Claude Code. It does most of the research, writing, code and tests, and proposes many of the solutions. I own the game design and the technical decisions, direct the process, review the work and test on real devices.
+
+## License
+
+Copyright © 2026 Muhammed Can Yalçın. All rights reserved.
+
+The source code and content are published for portfolio review only. No license is granted to use, copy, modify or distribute them.
