@@ -6,12 +6,13 @@ This repository holds the **prototype** and the design work behind it. It is a p
 
 ## Status
 
-Design research. No game code yet.
+Game design written. Technical design next; no game code yet.
 
 ## Documents
 
 - [`01-competitor-research.md`](docs/01-competitor-research.md): competitor and reference research, playtest findings and the design lessons drawn from them
 - [`02-prototype-scope.md`](docs/02-prototype-scope.md): what the prototype contains, what it leaves out, and how its success is judged
+- [`03-game-design.md`](docs/03-game-design.md): rules, pieces, screen flow, feel, teaching, the level plan and how the game is produced
 
 ## AI-assisted development
 

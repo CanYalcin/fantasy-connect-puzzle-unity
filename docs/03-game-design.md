@@ -1,0 +1,198 @@
+# Game Design (Prototype)
+
+Date: 2026-12-17
+Status: Agreed in conversation; written down here. Scope and success criteria: [`02-prototype-scope.md`](02-prototype-scope.md). Research behind the decisions: [`01-competitor-research.md`](01-competitor-research.md).
+
+## 1. Intent
+
+A portrait, one-handed logic puzzle on a hex grid: rotate the pieces so that energy flows from the sources to every rune stone. The prototype must prove that the core is fun ("aha" moments, not filling-in) and feel polished enough for a portfolio.
+
+**Audience:** relaxation players who enjoy tap-to-rotate puzzles, and logic-puzzle fans who want real deduction.
+
+**Goals**
+- A core that makes the player think: small certain deductions that eventually stall and require reasoning about the whole network.
+- Instant, readable feedback: it is always visible what is connected.
+- A distinct look: magical-looking energy lines, not flat strokes.
+
+**Non-goals (prototype):** ads, purchases, hints, story, level select, replaying solved levels, scoring, online features, landscape orientation.
+
+**Anti-goals (failure even if it works):**
+- Levels that can be solved by filling in from the edges without ever thinking.
+- Long runs of easy levels.
+- Punishing mistakes (move limits, lost progress).
+- Information that only colour carries.
+- Visual noise that hides the network.
+
+## 2. Approaches considered
+
+| Decision | Options | Chosen | Why |
+|---|---|---|---|
+| Grid | square / hex | **Hex** | The intended full game is hex; a square prototype would test a different game. Hex gives 13 piece shapes instead of 5. |
+| Win rule | all runes lit / no open ends | **No open ends** (with a dev switch for the other) | More constraints, more deduction everywhere; the whole board lights up. To be confirmed by playtesting. |
+| Progression | level select / rolling unlock / linear | **Linear** | Replaying solved logic puzzles has little value. Where testers get stuck is useful data. |
+| Orientation | portrait + landscape / portrait | **Portrait** | One-handed play; levels fit one aspect ratio family. |
+
+## 3. Board and controls
+
+- **Hex grid, portrait.** Board size at most about **7 columns × 11 rows**, so that each cell stays at least 48 dp wide on a ~360 dp-wide phone (Android's minimum touch target).
+- **Board shapes may be irregular:** cells can be empty. Empty cells hold nothing and have no connections.
+- **Tap a piece:** it rotates 60° clockwise. No counter-clockwise rotation and no second gesture.
+- **Input buffering:** taps during a rotation animation queue up and are never lost.
+- **Everything rotates** (pieces, sources, runes) unless it is a fixed piece.
+- **Fixed pieces** look different (e.g. a stone rim). Tapping one makes it shake with a lock sound; it does not rotate.
+- **Tap budget for level design:** most pieces need 1–3 taps to reach their solution orientation; pieces needing 4–5 taps are rare.
+
+## 4. Pieces
+
+A piece has connections on some of its 6 sides. Shapes in the prototype (7 of the 13 possible, plus the bridge):
+
+| Connections | Shapes |
+|---|---|
+| 1 | End (runes and sources use this shape too, or more connections for sources) |
+| 2 | Sharp curve (adjacent sides), wide curve (one side skipped), straight (opposite sides) |
+| 3 | Y (every other side), fork |
+| 4 | One four-way shape |
+| Bridge | Two straight channels crossing at 60° **without connecting** |
+
+The exact fork and four-way shapes are a level-design choice; the builder picks the most useful ones.
+
+## 5. Energy rules
+
+- Two neighbouring pieces are **connected** when both have a connection on their shared side.
+- A **bridge** is two separate channels: energy entering one channel leaves only through the opposite side of the same channel.
+- **Sources** have a type. World 1 has one type; world 2 has two (working names: sun and moon).
+- **Channels are neutral.** A channel takes the type of the source that reaches it.
+- **Runes** have a type and light only when reached by their own type. A rune reached by the other type stays dark and flickers.
+- **Short circuit:** a piece (or bridge channel) reached by both types is shorted. It sparks and conducts neither type; pieces reachable only through it go dark.
+- **Open end:** a connection facing an empty cell, the board edge, or a neighbour without a matching connection.
+
+**Win condition (default):**
+1. No open ends anywhere.
+2. No short circuits.
+3. Every piece is powered (no isolated sub-networks).
+4. Every rune is lit by its own type.
+
+**Dev-build switch (alternative rule):** only "every rune lit by its own type and no short circuits".
+
+**How the rule test runs (builder's call, open to change):** decided early, on the first ~10 levels, before the rest are built. The user and 1–2 testers play those levels under both rules, switched from the dev build's settings. Boards built for "no open ends" usually have several solutions under the alternative rule, so the comparison is about feel, not difficulty. The remaining levels are designed, and checked for uniqueness by the solver, under the chosen rule only.
+
+Loops are not forbidden by the rules. Levels are designed as trees so the intended solution has none; any arrangement that satisfies the rules wins.
+
+## 6. Screen flow
+
+```
+First launch ──► Level 1 (no menu)
+Main menu: [Play] [Settings]
+  Play ──► current level ──► win ──► tap anywhere ──► next level
+  After level 30 ──► "End of prototype" screen ──► main menu
+Level screen top bar: [Back] [Level N] [Restart]
+```
+
+- **Play** opens the first unsolved level. Progression is strictly linear: level N+1 unlocks when level N is solved. World 2 starts after level 18.
+- **Back** returns to the main menu. The level keeps its current rotations.
+- **Restart** returns the level to its starting rotations.
+- **Win:** the board lights up, a short celebration plays (under 2 s), then a tap anywhere continues, so the player can look at the solved board.
+
+## 7. Save
+
+- The next unsolved level.
+- The current rotations of the level in progress, restored on return.
+- Settings.
+- Local only.
+
+## 8. Feedback and feel
+
+| Event | Feedback |
+|---|---|
+| Rotate | ~0.12 s eased turn, rotate sound |
+| Connection made | energy travels outward from the source as a fast wave; channels "wake up" |
+| Connection broken | affected channels dim immediately |
+| Rune lit | short animation; each newly lit rune plays the next note of a scale, building a small melody |
+| Short circuit | sparks, crackle sound, light haptic |
+| Win | light wave across the whole board, a chord, light haptic; under 2 s |
+| Fixed piece tapped | shake, lock sound |
+
+Haptics only on short circuit and win. All timings are starting values for tuning.
+
+## 9. Visual style
+
+- **Magical energy lines:** channels are a line image with a soft glow and gentle edges, plus a cheap animated shimmer along the line. **Not** flat strokes. Unpowered channels are dim; powered ones show the magical look in their type's colour.
+- **Performance:** effects are baked into sprites plus a cheap shimmer. No full-screen bloom, no heavy particles.
+- **Colours:** palette and the two energy colours are decided in visual identity work. Working pair: gold (sun) and silver-blue (moon). Avoid purple vs. blue.
+- **Never colour alone:** sun and moon runes and sources carry different symbols, so the two types are distinguishable without colour.
+- **Readability before decoration:** source, target and connection must be recognisable at a glance.
+- **Font:** Aileron (CC0).
+
+## 10. Audio
+
+- One calm music loop.
+- Six sound effects: rotate, connect, rune lit (scale notes), short circuit, win, UI click.
+- The user chooses sounds and music; licences are tracked.
+
+## 11. Teaching (no text)
+
+- **Level 1:** a tap-hint animation over one piece; it disappears after the first tap.
+- **Fixed pieces:** discovered by tapping (shake and lock sound).
+- **Two energies, short circuit, bridge:** each is taught by a level that can only be solved by understanding that rule.
+
+## 12. Level plan (30 levels)
+
+| Level | Role |
+|---|---|
+| **World 1 – Core** | |
+| 1 | *First Light*: tiny, one rune (teaching) |
+| 2 | *Branching*: first 3-connection piece |
+| 3–4 | Medium |
+| 5 | Breather, symmetric |
+| 6 | Fixed pieces appear |
+| 7–8 | Medium, then *Stall* (hard: local deduction stops) |
+| 9 | Breather |
+| 10–12 | Hard, medium, hard |
+| 13 | Breather, symmetric |
+| 14–17 | Hard, large hard, medium, very hard |
+| 18 | Large finale |
+| **World 2 – Two energies** | |
+| 19 | *Twin Dawn*: two sources, two runes, networks cannot touch |
+| 20 | *Short Circuit*: the obvious route touches the other network |
+| 21–22 | Medium, hard |
+| 23 | *Crossing*: the only solution goes over a bridge |
+| 24–25 | Medium with bridges, hard |
+| 26 | Breather |
+| 27–29 | Hard, very hard, medium |
+| 30 | Finale |
+
+**Rules:**
+- Each mechanic is introduced in at most 2 levels.
+- At most 1 easy level in a row.
+- Boards grow from small to the 7 × 11 maximum.
+- Difficulty labels are provisional; they are corrected by the solver's difficulty rating and playtests.
+
+## 13. Settings and languages
+
+- Settings: music, sound effects, haptics (on/off each); language (English / Turkish, default from the device language).
+- Player-facing text is minimal: menu items, settings labels, level label, end screen.
+
+## 14. Level tools (design side)
+
+- **Level editor:** place pieces, sources, runes, fixed pieces, empty cells; set the solution orientation.
+- **Solver/validator:** confirms a level has exactly one solution and rates difficulty by how often local deduction stalls.
+- **Generator:** grows a random tree from the source(s), puts runes at the leaves, scrambles rotations. Output is curated by hand.
+- **Time box:** one pull request for the solver (uniqueness check and stall-count difficulty rating), one for the generator (tree, scramble, keep only unique-solution candidates). If the tools fall short after these two, the user decides before more time is spent.
+- **Good enough:** every one of the 30 levels passes the solver, and at least half started from generator output.
+
+## 15. Production
+
+| Area | Who | How |
+|---|---|---|
+| Art | Builder | Energy lines and glow generated in code (glow texture plus a shimmer shader); simple rune symbols drawn by the builder. Colours live in one palette asset, swappable without code changes. A short visual identity session with the user before the polish work settles colours and feel. More detailed art later, if needed, can come from the user's Stable Diffusion pipeline (model licence recorded). |
+| Audio | User chooses | CC0 sounds researched together; parts of the user's own songs where they fit. The builder handles levels, loops and licence records. |
+| Levels | Builder designs and curates | Using the generator and solver. The user plays every batch of ~10 levels and judges feel and "aha" moments. A simple Unity editor window with a "play this level" button lets the user adjust levels. |
+| Devices | User tests | Main test phone: Redmi Note 8 Pro (~393 dp wide; performance budget and profiling target). Tester phones: Huawei Mate 20, Redmi Note 8. Any further device is requested from the user. |
+
+## 16. Left to the builder
+
+- Flat-top vs. pointy-top hex orientation.
+- Exact fork and four-way shapes.
+- How the scrambled starting rotations are chosen within the tap budget.
+- Exact animation timings, haptic strength and sound levels (tuned by playtesting).
+- Layout details of the main menu, settings and end screen, within the flow above.
