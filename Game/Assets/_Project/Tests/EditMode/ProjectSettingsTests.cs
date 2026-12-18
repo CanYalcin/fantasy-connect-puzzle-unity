@@ -28,6 +28,13 @@ namespace Game.Tests
         }
 
         [Test]
+        public void FramePacingIsOff()
+        {
+            // Measured on the test phone: 60.0 fps without it, 58.6 fps with 2% late frames with it.
+            Assert.That(PlayerSettings.Android.optimizedFramePacing, Is.False);
+        }
+
+        [Test]
         public void DevToolsDefineIsNotProjectWide()
         {
             Assert.That(PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android), Does.Not.Contain("GAME_DEVTOOLS"));

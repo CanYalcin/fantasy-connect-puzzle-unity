@@ -13,7 +13,7 @@ Status: Agreed. Game rules and content: [`03-game-design.md`](03-game-design.md)
 | Scenes | one / menu and level | **One** | No loading between levels. |
 | Level storage | ScriptableObject / text files | **ScriptableObject** | No parser and no extra format; editable in the Inspector. |
 | HDR | on / off | **Off** | No bloom: glow is baked into the sprites. HDR costs an extra render target and a copy per frame on mobile GPUs. |
-| Optimized Frame Pacing | on / off | **Measured** | See section 8. |
+| Optimized Frame Pacing | on / off | **Off** | Measured on the test phone, see section 8. |
 
 ## 2. Foundation
 
@@ -143,11 +143,27 @@ Not measured yet: boards with bridges.
 
 Profiling starts with the first playable build:
 
-1. **Frame pacing test:** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone. The cause is unknown and no source shows a fix in 6.7, so it is measured instead of assumed. One developer reports the opposite on a 90 Hz phone, so a 90 or 120 Hz phone is tested before the game reaches a wider audience.
+1. **Frame pacing test (done, results below):** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone, and no source shows a fix in 6.7, so it was measured instead of assumed. One developer reports the opposite on a 90 Hz phone, so a 90 or 120 Hz phone is tested before the game reaches a wider audience.
 2. **Heaviest scene:** a full 7 × 11 board, two energies, the win wave. Measured again after the line effect is added and before testers get a build.
 3. **Heat:** one 20-minute session. If the phone warms up, the frame rate is lowered while nothing moves, since players think for long stretches.
 
 When something is slow: look up known causes and read the profiler first, then experiment. Results are recorded in this document.
+
+### Results: first playable, 2026-12-18
+
+Redmi Note 8 Pro, Android 11, portrait, Dev build, a board of 37 pieces, eight taps per second. The builds were alternated, 90 seconds each:
+
+| Optimized Frame Pacing | Frames per second | Late frames | Longest frame |
+|---|---|---|---|
+| On, run 1 | 58.5 | 2.6% | 35 ms |
+| Off, run 1 | **60.0** | **0%** | 18 ms |
+| On, run 2 | 58.8 | 2.1% | 35 ms |
+| Off, run 2 | **60.0** | **0%** | 18 ms |
+
+- **Optimized Frame Pacing is off,** and a test keeps it off.
+- **CPU:** 2–3 ms per frame on the main thread and under 1 ms on the render thread, of 16.7 ms available.
+- **Memory:** the heap grew by at most 8 KB in 600 frames, log messages included, and no garbage collection ran. An automated test also checks that a tap and its frame allocate nothing.
+- **How it was measured:** frame times come from `dumpsys SurfaceFlinger --latency`. Unity's counters for GPU time and for garbage per frame report nothing on this phone, which a deliberate allocation showed, so heap size is used instead.
 
 ## 9. Testing
 
