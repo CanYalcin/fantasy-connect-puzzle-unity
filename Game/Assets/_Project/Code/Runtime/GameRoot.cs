@@ -27,7 +27,7 @@ namespace Game.Runtime
 
         public int LevelIndex { get; private set; }
         public int LevelCount => m_Levels.Levels.Length;
-        public LevelDefinition Level => m_Levels.Levels[LevelIndex];
+        public LevelDefinition Level { get; private set; }
         public LevelSession Session { get; private set; }
         public BoardView View => m_View;
         public Camera Camera => m_Camera;
@@ -49,7 +49,11 @@ namespace Game.Runtime
             m_Taps.Tapped += TouchAt;
         }
 
-        private void Start() => Open(0);
+        private void Start()
+        {
+            if (Level == null)
+                Open(0);
+        }
 
         private void OnDestroy() => m_Taps.Tapped -= TouchAt;
 
@@ -72,9 +76,17 @@ namespace Game.Runtime
         public void Open(int index)
         {
             LevelIndex = index;
-            Session = new LevelSession(Level.CreateBoard());
-            LevelTime = 0;
+            Open(m_Levels.Levels[index]);
             m_LevelLabel.SetText("Level {0}", index + 1);
+        }
+
+        /// <summary>Opens a level that need not be in the list, for trying out drafts. The place in the list stays.</summary>
+        public void Open(LevelDefinition level)
+        {
+            Level = level;
+            Session = new LevelSession(level.CreateBoard());
+            LevelTime = 0;
+            m_LevelLabel.SetText(level.name);
             m_ContinueHint.SetActive(false);
             ShowBoard();
         }

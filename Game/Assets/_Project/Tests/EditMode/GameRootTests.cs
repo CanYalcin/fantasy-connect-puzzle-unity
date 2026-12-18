@@ -1,5 +1,6 @@
 using Game.Core;
 using Game.Runtime;
+using Game.Runtime.Levels;
 using Game.Runtime.View;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -221,6 +222,27 @@ namespace Game.Tests
                 if (View.PieceAt(cell) != null)
                     Assert.That(View.PieceAt(cell).IsPowered, Is.True);
             }
+        }
+
+        [Test]
+        public void OpensALevelThatIsNotInTheList()
+        {
+            m_Game.Open(1);
+            var level = ScriptableObject.CreateInstance<LevelDefinition>();
+            level.name = "Draft";
+            level.Set(1, 3, new[] { Boards.Sun(8), Boards.Pipe(36), Boards.SunRune(1) }, new byte[] { 0, 1, 0 });
+            m_Game.Open(level);
+            Assert.That(m_Game.Level, Is.SameAs(level));
+            Assert.That(m_Game.Session.Board.Count, Is.EqualTo(3));
+            m_Game.Tap(2);
+            m_Game.Restart();
+            Assert.That(m_Game.Session.Board.Count, Is.EqualTo(3));
+            Assert.That(m_Game.Session.Board.RotationOf(2), Is.Zero);
+            m_Game.Tap(1);
+            m_Game.Tick(2);
+            m_Game.Continue();
+            Assert.That(m_Game.LevelIndex, Is.EqualTo(2), "goes on in the list");
+            Object.DestroyImmediate(level);
         }
 
         [Test]
