@@ -19,6 +19,15 @@ namespace Game.LevelTools
     /// <summary>What the solver found out about a level. The difficulty fields count only with one solution.</summary>
     public sealed class SolveReport
     {
+        private readonly SolverBoard m_Board;
+        private long? m_NearMisses;
+
+        internal SolveReport(SolverBoard board) => m_Board = board;
+
+        public SolveReport()
+        {
+        }
+
         public SolutionCount Solutions;
 
         /// <summary>Taps for each cell from the start to the solution; null unless there is exactly one.</summary>
@@ -42,9 +51,13 @@ namespace Game.LevelTools
 
         /// <summary>
         /// Arrangements in which everything fits except two pairs of sides. They look almost solved, but most of the
-        /// board has to be undone.
+        /// board has to be undone. Counted on first use, because it takes longer than everything else.
         /// </summary>
-        public long NearMisses;
+        public long NearMisses
+        {
+            get => m_NearMisses ??= m_Board == null ? 0 : NearMissCounter.Count(m_Board);
+            set => m_NearMisses = value;
+        }
 
         public float NearMissesPerPiece => Pieces == 0 ? 0 : (float)NearMisses / Pieces;
     }

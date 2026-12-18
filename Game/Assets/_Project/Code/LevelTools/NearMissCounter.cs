@@ -8,7 +8,7 @@ namespace Game.LevelTools
     /// network. Placing the pieces one by one, only the sides that face pieces still to come matter, so all
     /// arrangements that agree on those are counted together. Fast up to the agreed 7 × 11; far larger boards take seconds.
     /// </summary>
-    internal static class NearMisses
+    internal static class NearMissCounter
     {
         private const int k_Mismatches = 2;
 

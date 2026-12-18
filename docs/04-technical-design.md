@@ -98,13 +98,25 @@ Each piece keeps its set of possible orientations. Deductions shrink these sets 
 1. Grow a tree from each source. A branch is added only if the piece keeps an allowed shape.
 2. Put runes on the leaves.
 3. For symmetric boards, repeat every growth step 2 or 3 times around the centre. Rotational symmetry keeps the piece shapes intact; mirroring would not.
-4. Discard boards with several solutions or above the limits, and sort the rest by difficulty.
-5. Scramble: most pieces start 1–3 taps away. About one in seven starts correct, otherwise "no piece is right yet" becomes a clue.
+4. Scramble: most pieces start 1–3 taps away. About one in seven starts correct, otherwise "no piece is right yet" becomes a clue.
+5. Discard boards with several solutions or above the limits, and sort the rest by difficulty.
 6. List the candidates in the editor window for curation.
 
 Bridges come with world 2: a branch may pass straight through an existing straight piece, which turns it into a bridge.
 
-**Level window:** edit cells, run the solver, generate candidates, play the level.
+**Level window** (`Tools/Levels`): finds levels of a wanted difficulty, shows the rating, edits cells, plays any level with one click and keeps the playing order. It works on a draft: a level changes only when it is saved, and one outside the limits cannot be saved. Changes to the playing order apply at once and can be undone.
+
+**Yield:** usable levels within the limits after 15 seconds of searching in the editor:
+
+| Board | Usable levels |
+|---|---|
+| 5 × 7 | 2,985 |
+| 6 × 8 | 737 |
+| 7 × 11 | 145 |
+| Hexagon with 37 cells, three arms | 424 |
+| 7 × 10, two arms | 134 |
+
+Every difficulty appears in each row.
 
 **Time box:** one pull request for the solver, one for the generator.
 

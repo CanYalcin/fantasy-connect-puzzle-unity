@@ -1,3 +1,5 @@
+using System;
+
 namespace Game.LevelTools
 {
     /// <summary>What a level may ask of a player. Both numbers come from the first playtest and get adjusted with testers.</summary>
@@ -16,6 +18,8 @@ namespace Game.LevelTools
                 case SolutionCount.Unknown: return "the solver gave up";
                 case SolutionCount.NotRated: return "the open sides do not add up to one tree per source";
             }
+            if (report.Taps != null && Array.TrueForAll(report.Taps, taps => taps == 0))
+                return "already solved at the start";
             if (report.NeedsNestedWhatIf)
                 return "needs a what-if inside a what-if";
             if (report.WhatIfSteps > WhatIfSteps)

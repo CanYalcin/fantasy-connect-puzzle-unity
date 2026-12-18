@@ -99,6 +99,7 @@ namespace Game.Tests
             Assert.That(LevelLimits.Check(new SolveReport { Solutions = SolutionCount.One, Pieces = 9, WhatIfSteps = 2 }), Does.Contain("what-if"));
             Assert.That(LevelLimits.Check(new SolveReport { Solutions = SolutionCount.One, Pieces = 9, NeedsNestedWhatIf = true }), Does.Contain("what-if"));
             Assert.That(LevelLimits.Check(new SolveReport { Solutions = SolutionCount.One, Pieces = 9, WhatIfSteps = 1, NearMisses = 144 }), Is.Null);
+            Assert.That(LevelLimits.Check(Solver.Solve(Column(Sun(8), Pipe(9), SunRune(1)))), Does.Contain("solved at the start"));
         }
 
         [Test]
