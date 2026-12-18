@@ -29,7 +29,6 @@ namespace Game.Runtime
         public int LevelCount => m_Levels.Levels.Length;
         public LevelDefinition Level => m_Levels.Levels[LevelIndex];
         public LevelSession Session { get; private set; }
-        public WinRule Rule { get; private set; } = WinRule.NoOpenEnds;
         public BoardView View => m_View;
         public Camera Camera => m_Camera;
 
@@ -73,7 +72,7 @@ namespace Game.Runtime
         public void Open(int index)
         {
             LevelIndex = index;
-            Session = new LevelSession(Level.CreateBoard(), Rule);
+            Session = new LevelSession(Level.CreateBoard());
             LevelTime = 0;
             m_LevelLabel.SetText("Level {0}", index + 1);
             m_ContinueHint.SetActive(false);
@@ -103,12 +102,6 @@ namespace Game.Runtime
         {
             if (CanContinue)
                 Open((LevelIndex + 1) % LevelCount);
-        }
-
-        public void SetRule(WinRule rule)
-        {
-            Rule = rule;
-            Open(LevelIndex);
         }
 
         /// <summary>A finger touched the screen here, in pixels.</summary>

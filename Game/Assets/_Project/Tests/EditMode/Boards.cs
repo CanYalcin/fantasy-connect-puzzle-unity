@@ -21,6 +21,6 @@ namespace Game.Tests
             return flow;
         }
 
-        public static bool Solved(Board board, WinRule rule) => Rules.IsSolved(board, Flow(board), rule);
+        public static bool Solved(Board board) => Rules.IsSolved(board, Flow(board));
     }
 }

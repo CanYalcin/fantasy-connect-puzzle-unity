@@ -10,7 +10,7 @@ namespace Game.Tests
     {
         // One turn of the middle piece (36 to 9) solves it.
         private static LevelSession OneTapLevel() =>
-            new LevelSession(Column(Sun(8), Pipe(36), SunRune(1)), WinRule.NoOpenEnds);
+            new LevelSession(Column(Sun(8), Pipe(36), SunRune(1)));
 
         [Test]
         public void TapSolves()
@@ -48,7 +48,7 @@ namespace Game.Tests
         {
             Cell pipe = Pipe(36);
             pipe.Fixed = true;
-            var session = new LevelSession(Column(Sun(8), pipe, SunRune(1)), WinRule.NoOpenEnds);
+            var session = new LevelSession(Column(Sun(8), pipe, SunRune(1)));
             Assert.That(session.Tap(1), Is.EqualTo(TapResult.Locked));
             Assert.That(session.Board.RotationOf(1), Is.Zero);
             Assert.That(session.Taps, Is.Zero);
@@ -57,7 +57,7 @@ namespace Game.Tests
         [Test]
         public void TapsOutsideAndOnEmptyCellsAreIgnored()
         {
-            var session = new LevelSession(Column(Sun(8), Pipe(36), SunRune(1), default), WinRule.NoOpenEnds);
+            var session = new LevelSession(Column(Sun(8), Pipe(36), SunRune(1), default));
             foreach (int cell in new[] { -1, 3, 4 })
                 Assert.That(session.Tap(cell), Is.EqualTo(TapResult.Ignored));
             Assert.That(session.Taps, Is.Zero);

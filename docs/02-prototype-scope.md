@@ -47,7 +47,6 @@ The prototype must prove that the core is fun, and look and feel polished enough
 - **Controls:** restart level. No undo, since there is no move limit and rotating again fixes a mistake.
 - **Feel:** rotation animation, energy flow, rune-lighting sound, win sound, light haptics.
 - **Magical line style:** channels are not flat strokes. They use a line image with a soft glow and gentle edges, plus a cheap animated shimmer along the line. Unpowered channels stay dim and "wake up" when energy flows. No full-screen effects or heavy particles.
-- **Dev-build test switches:** win rule "no open ends" vs. "all runes lit only".
 - **Editor tools (time-boxed):**
   - Level editor.
   - Solver/validator: checks for a unique solution and rates difficulty by the reasoning a level needs.
@@ -73,7 +72,7 @@ The prototype must prove that the core is fun, and look and feel polished enough
 ## Success criteria
 
 1. **Fun:** 3–5 testers who do not know the design play for 20+ minutes unprompted and report "aha" moments.
-2. **Rule test:** a decision between "no open ends" and "all runes lit only".
+2. **Rule test:** a decision between "no open ends" and "all runes lit only". Done: "no open ends".
 3. **Hex touch:** the largest board is playable on the test phone without mis-tap complaints.
 4. **Two colours:** testers tell which piece belongs to which network without effort.
 5. **Tools:**

@@ -81,7 +81,7 @@ namespace Game.Tests
             Assert.That(flow.TypeOf(4, 0), Is.EqualTo(EnergyType.Sun));
             Assert.That(flow.TypeOf(4, 1), Is.EqualTo(EnergyType.Moon));
             Assert.That(flow.HasShortCircuit, Is.False);
-            Assert.That(Rules.IsSolved(board, flow, WinRule.NoOpenEnds), Is.True);
+            Assert.That(Rules.IsSolved(board, flow), Is.True);
         }
 
         [Test]

@@ -5,13 +5,10 @@ namespace Game.Core
     /// <summary>One level being played. Taps apply at once; the view only follows.</summary>
     public sealed class LevelSession
     {
-        private readonly WinRule m_Rule;
-
-        public LevelSession(Board board, WinRule rule)
+        public LevelSession(Board board)
         {
             Board = board;
             Flow = new EnergyFlow(board);
-            m_Rule = rule;
             Update();
         }
 
@@ -42,7 +39,7 @@ namespace Game.Core
         private void Update()
         {
             Flow.Recompute();
-            IsSolved = Rules.IsSolved(Board, Flow, m_Rule);
+            IsSolved = Rules.IsSolved(Board, Flow);
         }
     }
 }

@@ -234,17 +234,6 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ChangingTheRuleRestartsTheLevel()
-        {
-            m_Game.Open(2);
-            m_Game.Tap(FirstCell(CellKind.Channel));
-            m_Game.SetRule(WinRule.RunesOnly);
-            Assert.That(m_Game.Rule, Is.EqualTo(WinRule.RunesOnly));
-            Assert.That(m_Game.LevelIndex, Is.EqualTo(2));
-            Assert.That(m_Game.Session.Taps, Is.Zero);
-        }
-
-        [Test]
         public void RestartTurnsThePiecesBack()
         {
             int cell = FirstCell(CellKind.Channel);

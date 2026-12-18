@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Build;
+using UnityEditor.Build.Profile;
 using UnityEngine.Rendering.Universal;
 
 namespace Game.Tests
@@ -32,6 +33,21 @@ namespace Game.Tests
         {
             // Measured on the test phone: 60.0 fps without it, 58.6 fps with 2% late frames with it.
             Assert.That(PlayerSettings.Android.optimizedFramePacing, Is.False);
+        }
+
+        [TestCase("Dev", true)]
+        [TestCase("Tester", false)]
+        public void OnlyTheDevProfileHasDeveloperTools(string name, bool expected)
+        {
+            string path = $"Assets/Settings/Build Profiles/Android – {name}.asset";
+            var profile = AssetDatabase.LoadAssetAtPath<BuildProfile>(path);
+            Assert.That(profile, Is.Not.Null, path);
+            // The define counts only while the profile's own switch for it is on, so check both.
+            using var data = new SerializedObject(profile);
+            bool isActive = data.FindProperty("m_HasScriptingDefines").boolValue;
+            Assert.That(isActive && System.Array.IndexOf(profile.scriptingDefines, "GAME_DEVTOOLS") >= 0, Is.EqualTo(expected));
+            SerializedProperty platform = data.FindProperty("m_PlatformBuildProfile");
+            Assert.That(platform.FindPropertyRelative("m_Development").boolValue, Is.EqualTo(expected), "development build");
         }
 
         [Test]

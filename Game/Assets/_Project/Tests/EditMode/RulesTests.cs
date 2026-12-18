@@ -8,14 +8,12 @@ namespace Game.Tests
     public class RulesTests
     {
         [Test]
-        public void CompleteNetworkSolvesBothRules()
+        public void CompleteNetworkIsSolved()
         {
             Board board = Column(Sun(8), Pipe(9), SunRune(1));
-            Assert.That(Solved(board, WinRule.NoOpenEnds), Is.True);
-            Assert.That(Solved(board, WinRule.RunesOnly), Is.True);
+            Assert.That(Solved(board), Is.True);
             board.Rotate(1);
-            Assert.That(Solved(board, WinRule.NoOpenEnds), Is.False);
-            Assert.That(Solved(board, WinRule.RunesOnly), Is.False);
+            Assert.That(Solved(board), Is.False);
         }
 
         [Test]
@@ -23,39 +21,37 @@ namespace Game.Tests
         {
             Board board = Column(Sun(8), MoonRune(1));
             Assert.That(Rules.IsLit(board, Flow(board), 1), Is.False);
-            Assert.That(Solved(board, WinRule.RunesOnly), Is.False);
+            Assert.That(Solved(board), Is.False);
         }
 
         [Test]
-        public void ShortCircuitBlocksBothRules()
+        public void ShortCircuitBlocksTheWin()
         {
             Board board = Column(SunRune(8), Sun(9), Moon(9), MoonRune(1));
             Assert.That(Rules.IsLit(board, Flow(board), 0) && Rules.IsLit(board, Flow(board), 3), Is.True);
-            Assert.That(Solved(board, WinRule.NoOpenEnds), Is.False);
-            Assert.That(Solved(board, WinRule.RunesOnly), Is.False);
+            Assert.That(Solved(board), Is.False);
         }
 
         [Test]
-        public void OpenEndBlocksOnlyTheDefaultRule()
+        public void OpenEndBlocksTheWin()
         {
             Board board = Column(Sun(8), Pipe(9 | 2), SunRune(1));
             Assert.That(Rules.IsOpenEnd(board, 1, 1), Is.True);
             Assert.That(Rules.IsOpenEnd(board, 1, 0), Is.False);
             Assert.That(Rules.IsOpenEnd(board, 1, 2), Is.False, "a closed side is not an open end");
-            Assert.That(Solved(board, WinRule.RunesOnly), Is.True);
-            Assert.That(Solved(board, WinRule.NoOpenEnds), Is.False);
+            Assert.That(Solved(board), Is.False, "although every rune is lit");
         }
 
         [Test]
-        public void DarkPiecesBlockTheDefaultRule()
+        public void DarkPiecesBlockTheWin()
         {
             Board board = Column(Sun(8), SunRune(1), Pipe(8), Pipe(1));
             Assert.That(Rules.IsOpenEnd(board, 2, 3) || Rules.IsOpenEnd(board, 3, 0), Is.False);
-            Assert.That(Solved(board, WinRule.NoOpenEnds), Is.False);
+            Assert.That(Solved(board), Is.False);
         }
 
         [Test]
-        public void DarkBridgeChannelBlocksTheDefaultRule()
+        public void DarkBridgeChannelBlocksTheWin()
         {
             // The sun runs through the bridge; its second channel joins two dark pieces.
             var cells = new Cell[9];
@@ -65,8 +61,7 @@ namespace Game.Tests
             cells[7] = Pipe(16);
             cells[2] = Pipe(2);
             var board = new Board(3, 3, cells);
-            Assert.That(Solved(board, WinRule.RunesOnly), Is.True);
-            Assert.That(Solved(board, WinRule.NoOpenEnds), Is.False);
+            Assert.That(Solved(board), Is.False, "although every rune is lit");
         }
 
         // Each of these could be left behind while editing a level and would break the rules silently.

@@ -1,15 +1,6 @@
 namespace Game.Core
 {
-    public enum WinRule
-    {
-        /// <summary>Every side matches, every piece has energy and every rune is lit.</summary>
-        NoOpenEnds,
-
-        /// <summary>Only every rune has to be lit.</summary>
-        RunesOnly
-    }
-
-    /// <summary>The win rules. A short circuit blocks both.</summary>
+    /// <summary>When a board is solved.</summary>
     public static class Rules
     {
         /// <summary>An open side that faces nothing: an empty cell, the border or a closed side.</summary>
@@ -23,7 +14,8 @@ namespace Game.Core
 
         public static bool IsLit(Board board, EnergyFlow flow, int rune) => flow.TypeOf(rune, 0) == board[rune].Type;
 
-        public static bool IsSolved(Board board, EnergyFlow flow, WinRule rule)
+        /// <summary>Every side matches, every channel has energy, every rune is lit and the two types never meet.</summary>
+        public static bool IsSolved(Board board, EnergyFlow flow)
         {
             if (flow.HasShortCircuit)
                 return false;
@@ -31,7 +23,7 @@ namespace Game.Core
             {
                 if (board[cell].Kind == CellKind.Rune && !IsLit(board, flow, cell))
                     return false;
-                if (rule == WinRule.NoOpenEnds && !IsComplete(board, flow, cell))
+                if (!IsComplete(board, flow, cell))
                     return false;
             }
             return true;

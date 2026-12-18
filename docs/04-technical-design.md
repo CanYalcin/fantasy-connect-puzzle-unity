@@ -8,7 +8,7 @@ Status: Agreed. Game rules and content: [`03-game-design.md`](03-game-design.md)
 | Decision | Options considered | Chosen | Why |
 |---|---|---|---|
 | Rules code | plain C# core with a thin Unity view / logic inside MonoBehaviour cells | **Plain C# core** | The game, solver, generator and tests run the same rules. Two copies of the rules could drift apart, and the solver would approve levels the game cannot win. |
-| Engine | Unity 6.3 LTS / 6.7 LTS | **6.7 LTS (6000.7)** | New project, so upgrade problems do not apply; longer support. It is a first release: if the editor proves unstable during the first slice, the project moves to 6.3 while it is still small. |
+| Engine | Unity 6.3 LTS / 6.7 LTS | **6.7 LTS (6000.7)** | New project, so upgrade problems do not apply; longer support. It is a first release, but caused no trouble in the first two slices. |
 | Hex orientation | flat-top / pointy-top | **Flat-top** | With 7 columns on a 360 dp phone, cells are about 62 × 54 dp. Pointy-top gives 46 dp, below the 48 dp touch minimum. |
 | Scenes | one / menu and level | **One** | No loading between levels. |
 | Level storage | ScriptableObject / text files | **ScriptableObject** | No parser and no extra format; editable in the Inspector. |
@@ -182,7 +182,6 @@ Redmi Note 8 Pro, Android 11, portrait, Dev build, a board of 37 pieces, eight t
 
 | Risk | Response |
 |---|---|
-| Unity 6.7 is new; users report import hangs | Decide at the end of the first slice whether to stay |
+| Unity 6.7 is new; users report import hangs | The first two slices ran without a problem, so the project stays on it |
 | Difficulty numbers come from one player | Compare with 3–5 testers, adjust the limits |
 | Bridge levels may behave differently | Measure when world 2 starts, before its levels are made |
-| The rule test may prefer the other win rule | Run it before the solver is built; the solver depends on "no open ends" |

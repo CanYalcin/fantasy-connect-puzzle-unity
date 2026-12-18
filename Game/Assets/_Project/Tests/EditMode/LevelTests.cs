@@ -28,7 +28,7 @@ namespace Game.Tests
         {
             foreach (LevelDefinition level in m_Levels)
             {
-                var session = new LevelSession(level.CreateBoard(), WinRule.NoOpenEnds);
+                var session = new LevelSession(level.CreateBoard());
                 TapResult last = TapResult.Ignored;
                 for (int cell = 0; cell < level.SolutionTaps.Length; cell++)
                 {
@@ -43,10 +43,7 @@ namespace Game.Tests
         public void NoLevelStartsSolved()
         {
             foreach (LevelDefinition level in m_Levels)
-            {
-                foreach (WinRule rule in new[] { WinRule.NoOpenEnds, WinRule.RunesOnly })
-                    Assert.That(new LevelSession(level.CreateBoard(), rule).IsSolved, Is.False, $"{level.name}, {rule}");
-            }
+                Assert.That(new LevelSession(level.CreateBoard()).IsSolved, Is.False, level.name);
         }
 
         [Test]
