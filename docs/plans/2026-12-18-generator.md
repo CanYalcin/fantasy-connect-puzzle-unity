@@ -52,7 +52,7 @@ public enum BoardShape { Rectangle, Hexagon }
 }
 public sealed class GeneratedLevel { public int Columns, Rows; public Cell[] Cells; public byte[] SolutionTaps; public int Seed; public Board CreateBoard(); }
 public static class LevelGenerator { public static GeneratedLevel Create(GeneratorSettings settings, int seed); }  // null when this seed leads nowhere
-internal static class HexRotation { public static int Turn(int cell, int centre, int steps, int columns, int rows); }  // −1 outside the board
+public static class HexRotation { public static int Turn(int cell, int centre, int steps, int columns, int rows); }  // −1 outside the board
 ```
 
 - [ ] **Step 1: Failing tests.**

@@ -9,7 +9,7 @@ namespace Game.LevelTools
         public static SolveReport Solve(Board level, int maxBranches = 20000)
         {
             var board = new SolverBoard(level);
-            var report = new SolveReport { Pieces = board.Pieces };
+            var report = new SolveReport(board) { Pieces = board.Pieces };
             byte[] candidates = board.StartCandidates();
             var deduction = new Deduction(board);
             if (!board.AddsUpToTrees)
@@ -26,7 +26,6 @@ namespace Game.LevelTools
                 return report;
 
             report.Taps = Taps(solution);
-            report.NearMisses = NearMisses.Count(board);
             report.NetworkSteps = deduction.NetworkSteps;
             while (!Deduction.IsSettled(candidates) && !report.NeedsNestedWhatIf)
             {
