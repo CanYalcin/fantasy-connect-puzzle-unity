@@ -70,9 +70,9 @@ namespace Game.Runtime
         {
             m_Store = store;
             m_Progress = store.Load();
-            // An update may have put new levels before the place that was reached.
+            // New levels from an update come first, wherever they are in the list.
             int unsolved = System.Array.FindIndex(m_Levels.Levels, level => !m_Progress.Results.Exists(result => result.Level == level.name));
-            int next = unsolved < 0 ? m_Progress.NextLevel : Mathf.Min(m_Progress.NextLevel, unsolved);
+            int next = unsolved < 0 ? m_Progress.NextLevel : unsolved;
             Open(Mathf.Min(next, LevelCount - 1));
             if (next >= LevelCount)
                 ShowEnd();

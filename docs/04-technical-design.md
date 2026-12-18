@@ -67,7 +67,7 @@ The state is always ahead of the animation, never waiting for it. Screens are pa
 
 **Drawing.** An editor script bakes one texture per piece shape. The texture stores the line core, the glow and the distance from the piece centre in separate channels. One shared shader turns these into dim, powered and shimmering lines. Energy type and power go through the sprite colour, so all pieces share one material and batch together. The palette is a single asset.
 
-**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped. The game continues at the first level without a result, so a level added by an update is not skipped.
+**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped. The game continues at the first level without a result, so a level added by an update is not skipped, even after "Play again".
 
 ## 5. Solver
 

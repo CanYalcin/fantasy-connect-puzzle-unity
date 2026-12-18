@@ -194,6 +194,23 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 | 17 | Labyrinth | 70 | What-if | 15.2 | 110 | – |
 | 18 | HighSun (symmetric) | 73 | Network | 11.0 | 126 | – |
 
+**World 2 as built:**
+
+| Level | Name | Pieces | Hardest step | Near misses per piece | Taps | Fixed | Bridges |
+|---|---|---|---|---|---|---|---|
+| 19 | TwinDawn | 10 | Certain | 7.4 | 19 | – | – |
+| 20 | ShortCircuit | 20 | Network | 7.7 | 29 | – | – |
+| 21 | Eclipse | 30 | Network | 7.6 | 52 | – | – |
+| 22 | Tides | 42 | What-if | 7.3 | 62 | – | – |
+| 23 | Crossing | 20 | Certain | 7.9 | 39 | – | 1 |
+| 24 | Overpass | 36 | Network | 6.4 | 57 | – | 2 |
+| 25 | Undertow | 42 | What-if | 7.8 | 62 | – | 1 |
+| 26 | Orbit (symmetric) | 22 | Certain | 6.7 | 43 | – | – |
+| 27 | Causeway | 48 | What-if | 10.2 | 76 | 3 | 1 |
+| 28 | Nocturne | 63 | What-if | 13.6 | 102 | – | – |
+| 29 | Viaduct | 42 | Network | 8.2 | 53 | 3 | 2 |
+| 30 | Equinox (symmetric) | 72 | Network | 8.2 | 129 | – | 2 |
+
 On the smallest screen that matters (360 × 640 dp) the pieces of the largest board are 55 × 47 dp, close enough to the 48 dp that a touch target needs.
 
 ## 13. Settings and languages

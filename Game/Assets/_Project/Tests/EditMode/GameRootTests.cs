@@ -341,6 +341,11 @@ namespace Game.Tests
             m_Game.Begin(new ProgressStore(m_Folder));
             Assert.That(m_Game.End.IsShown, Is.False);
             Assert.That(m_Game.LevelIndex, Is.EqualTo(1));
+
+            progress.GoTo(0); // "Play again" before the update
+            store.Save(progress);
+            m_Game.Begin(new ProgressStore(m_Folder));
+            Assert.That(m_Game.LevelIndex, Is.EqualTo(1));
         }
 
         private Progress AllSolved()

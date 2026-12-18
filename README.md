@@ -6,7 +6,7 @@ This repository holds the **prototype** and the design work behind it. It is a p
 
 ## Status
 
-The 18 levels of world 1 are playable on a phone. They come from a generator, and a solver checks and rates them. Next: world 2 with two energies and bridges.
+All 30 levels are playable on a phone. World 1 has one energy; world 2 adds a second one, short circuits and bridges. The levels come from a generator, and a solver checks and rates them. Next: menu, settings and two languages.
 
 ## Documents
 
