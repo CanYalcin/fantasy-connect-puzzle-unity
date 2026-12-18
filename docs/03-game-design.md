@@ -28,7 +28,7 @@ A portrait, one-handed logic puzzle on a hex grid: rotate the pieces so that ene
 | Decision | Options | Chosen | Why |
 |---|---|---|---|
 | Grid | square / hex | **Hex** | Hex is the intended grid; a square prototype would test a different game. Hex gives 13 piece shapes instead of 5. |
-| Win rule | all runes lit / no open ends | **No open ends** (with a dev switch for the other) | More constraints, more deduction everywhere; the whole board lights up. To be confirmed by playtesting. |
+| Win rule | all runes lit / no open ends | **No open ends** | More constraints, more deduction everywhere; the whole board lights up. Confirmed by a playtest. |
 | Progression | level select / rolling unlock / linear | **Linear** | Replaying solved logic puzzles has little value. Where testers get stuck is useful data. |
 | Orientation | portrait + landscape / portrait | **Portrait** | One-handed play; levels fit one aspect ratio family. |
 
@@ -66,15 +66,13 @@ The fork and four-way shapes were chosen by measurement: with other shapes, up t
 - **Short circuit:** when the two networks touch, each piece (or bridge channel) takes the type of its nearest source. Sparks appear where the two types meet. The rest of the board keeps its light, so brief contacts while rotating do not make it flicker.
 - **Open end:** a connection facing an empty cell, the board edge, or a neighbour without a matching connection.
 
-**Win condition (default):**
+**Win condition:**
 1. No open ends anywhere.
 2. No short circuits.
 3. Every piece is powered (no isolated sub-networks).
 4. Every rune is lit by its own type.
 
-**Dev-build switch (alternative rule):** only "every rune lit by its own type and no short circuits".
-
-**How the rule test runs (builder's call, open to change):** decided in the first playable build, on 5–6 small levels, before the solver is built, because the solver depends on the rule. The user and 1–2 testers play those levels under both rules, switched from the dev build's settings. All levels are then designed, and checked for uniqueness, under the chosen rule only.
+**Why this rule.** The first playable build could also end a level as soon as every rune was lit. In a playtest on 2026-12-18, three levels were played under each rule. Both were equally fun, and no dark piece was left over under the second rule either, so the two hardly differ on such boards. "No open ends" stays because it is clearer: the player knows that every piece is used. Having to ask "is this piece needed at all?" would add difficulty without adding fun. The other rule was removed from the code.
 
 Players never need a "no loops" rule. Levels are cut from trees, and the pieces of a tree cannot form a loop on a solved board.
 

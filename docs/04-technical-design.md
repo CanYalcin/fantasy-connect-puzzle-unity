@@ -8,12 +8,12 @@ Status: Agreed. Game rules and content: [`03-game-design.md`](03-game-design.md)
 | Decision | Options considered | Chosen | Why |
 |---|---|---|---|
 | Rules code | plain C# core with a thin Unity view / logic inside MonoBehaviour cells | **Plain C# core** | The game, solver, generator and tests run the same rules. Two copies of the rules could drift apart, and the solver would approve levels the game cannot win. |
-| Engine | Unity 6.3 LTS / 6.7 LTS | **6.7 LTS (6000.7)** | New project, so upgrade problems do not apply; longer support. It is a first release: if the editor proves unstable during the first slice, the project moves to 6.3 while it is still small. |
+| Engine | Unity 6.3 LTS / 6.7 LTS | **6.7 LTS (6000.7)** | New project, so upgrade problems do not apply; longer support. It is a first release, but caused no trouble in the first two slices. |
 | Hex orientation | flat-top / pointy-top | **Flat-top** | With 7 columns on a 360 dp phone, cells are about 62 × 54 dp. Pointy-top gives 46 dp, below the 48 dp touch minimum. |
 | Scenes | one / menu and level | **One** | No loading between levels. |
 | Level storage | ScriptableObject / text files | **ScriptableObject** | No parser and no extra format; editable in the Inspector. |
 | HDR | on / off | **Off** | No bloom: glow is baked into the sprites. HDR costs an extra render target and a copy per frame on mobile GPUs. |
-| Optimized Frame Pacing | on / off | **Measured** | See section 8. |
+| Optimized Frame Pacing | on / off | **Off** | Measured on the test phone, see section 8. |
 
 ## 2. Foundation
 
@@ -143,11 +143,27 @@ Not measured yet: boards with bridges.
 
 Profiling starts with the first playable build:
 
-1. **Frame pacing test:** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone. The cause is unknown and no source shows a fix in 6.7, so it is measured instead of assumed. One developer reports the opposite on a 90 Hz phone, so a 90 or 120 Hz phone is tested before the game reaches a wider audience.
+1. **Frame pacing test (done, results below):** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone, and no source shows a fix in 6.7, so it was measured instead of assumed. One developer reports the opposite on a 90 Hz phone, so a 90 or 120 Hz phone is tested before the game reaches a wider audience.
 2. **Heaviest scene:** a full 7 × 11 board, two energies, the win wave. Measured again after the line effect is added and before testers get a build.
 3. **Heat:** one 20-minute session. If the phone warms up, the frame rate is lowered while nothing moves, since players think for long stretches.
 
 When something is slow: look up known causes and read the profiler first, then experiment. Results are recorded in this document.
+
+### Results: first playable, 2026-12-18
+
+Redmi Note 8 Pro, Android 11, portrait, Dev build, a board of 37 pieces, eight taps per second. The builds were alternated, 90 seconds each:
+
+| Optimized Frame Pacing | Frames per second | Late frames | Longest frame |
+|---|---|---|---|
+| On, run 1 | 58.5 | 2.6% | 35 ms |
+| Off, run 1 | **60.0** | **0%** | 18 ms |
+| On, run 2 | 58.8 | 2.1% | 35 ms |
+| Off, run 2 | **60.0** | **0%** | 18 ms |
+
+- **Optimized Frame Pacing is off,** and a test keeps it off.
+- **CPU:** 2–3 ms per frame on the main thread and under 1 ms on the render thread, of 16.7 ms available.
+- **Memory:** the heap grew by at most 8 KB in 600 frames, log messages included, and no garbage collection ran. An automated test also checks that a tap and its frame allocate nothing.
+- **How it was measured:** frame times come from `dumpsys SurfaceFlinger --latency`. Unity's counters for GPU time and for garbage per frame report nothing on this phone, which a deliberate allocation showed, so heap size is used instead.
 
 ## 9. Testing
 
@@ -166,7 +182,6 @@ When something is slow: look up known causes and read the profiler first, then e
 
 | Risk | Response |
 |---|---|
-| Unity 6.7 is new; users report import hangs | Decide at the end of the first slice whether to stay |
+| Unity 6.7 is new; users report import hangs | The first two slices ran without a problem, so the project stays on it |
 | Difficulty numbers come from one player | Compare with 3–5 testers, adjust the limits |
 | Bridge levels may behave differently | Measure when world 2 starts, before its levels are made |
-| The rule test may prefer the other win rule | Run it before the solver is built; the solver depends on "no open ends" |

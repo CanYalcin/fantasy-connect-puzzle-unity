@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6cc341bae5e0664e8f3d2e1575bad2e, type: 3}
+  m_Name: LineArt
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.View.LineArt
+  Shapes:
+  - Sides: 1
+    Line: {fileID: 21300000, guid: 109a9c1e510de17499a3e188aa180dc8, type: 3}
+    Glow: {fileID: 21300000, guid: ad5b93c1b3fcf674cb9df485644d2e76, type: 3}
+  - Sides: 3
+    Line: {fileID: 21300000, guid: d1ba87f624301c747baf755523ec5446, type: 3}
+    Glow: {fileID: 21300000, guid: 6b9906e175a50654cb66665b123b88c5, type: 3}
+  - Sides: 5
+    Line: {fileID: 21300000, guid: 2336ba34b404bca41921837d438f2aff, type: 3}
+    Glow: {fileID: 21300000, guid: e94d9d577d997004f9758972eac0ad4f, type: 3}
+  - Sides: 9
+    Line: {fileID: 21300000, guid: 15938ba9294000546882b0872fd20fa5, type: 3}
+    Glow: {fileID: 21300000, guid: 976f25842f834e04899050e6c93a164b, type: 3}
+  - Sides: 21
+    Line: {fileID: 21300000, guid: a58008cac68a9d44badb808d6820f690, type: 3}
+    Glow: {fileID: 21300000, guid: e2f7770301bcca0408223be65ebb2690, type: 3}
+  - Sides: 11
+    Line: {fileID: 21300000, guid: 17495e3c38830b54c9439fc2719b7878, type: 3}
+    Glow: {fileID: 21300000, guid: b0b566d0fba605642bac1beb262e9850, type: 3}
+  - Sides: 23
+    Line: {fileID: 21300000, guid: 99b8ae7371a51f74dbcfc00901279ed1, type: 3}
+    Glow: {fileID: 21300000, guid: d8747392c297b8f4588c512a03fc7499, type: 3}
+  Tile: {fileID: 21300000, guid: dd5a707927453cc4393f80fb75945f6f, type: 3}
+  Rune: {fileID: 21300000, guid: c93984bc1b221564e947dc0343cf88e6, type: 3}
+  RuneMark: {fileID: 21300000, guid: 3f6b7ad6ecbd02d42b87e1beaf4614f4, type: 3}
+  Source: {fileID: 21300000, guid: 183ba22fe8203554795a93094edd7f24, type: 3}

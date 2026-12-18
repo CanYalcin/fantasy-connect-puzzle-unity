@@ -1,0 +1,133 @@
+using Game.Core;
+using Game.Runtime.Input;
+using Game.Runtime.Levels;
+using Game.Runtime.View;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game.Runtime
+{
+    /// <summary>Runs the game: opens levels, passes taps to the session and lets the view follow.</summary>
+    public sealed class GameRoot : MonoBehaviour
+    {
+        private const int k_FrameRate = 60; // Android renders at 30 unless told otherwise
+
+        [SerializeField] private LevelList m_Levels;
+        [SerializeField] private BoardView m_View;
+        [SerializeField] private TapReader m_Taps;
+        [SerializeField] private Camera m_Camera;
+        [SerializeField] private RectTransform m_BoardArea;
+        [SerializeField] private TMP_Text m_LevelLabel;
+        [SerializeField] private Button m_RestartButton;
+        [SerializeField] private GameObject m_ContinueHint;
+
+        private readonly Vector3[] m_Corners = new Vector3[4];
+        private Rect m_ShownArea;
+
+        public int LevelIndex { get; private set; }
+        public int LevelCount => m_Levels.Levels.Length;
+        public LevelDefinition Level => m_Levels.Levels[LevelIndex];
+        public LevelSession Session { get; private set; }
+        public BoardView View => m_View;
+        public Camera Camera => m_Camera;
+
+        /// <summary>Off while something covers the board.</summary>
+        public bool AcceptsTouches { get; set; } = true;
+
+        /// <summary>Seconds spent on this level, until it is solved.</summary>
+        public float LevelTime { get; private set; }
+
+        /// <summary>True once the win animation is over.</summary>
+        public bool CanContinue => Session.IsSolved && !m_View.IsWinPlaying;
+
+        private void Awake()
+        {
+            Application.targetFrameRate = k_FrameRate;
+            m_Camera.backgroundColor = m_View.Palette.Background;
+            m_RestartButton.onClick.AddListener(Restart);
+            m_Taps.Tapped += TouchAt;
+        }
+
+        private void Start() => Open(0);
+
+        private void OnDestroy() => m_Taps.Tapped -= TouchAt;
+
+        private void Update()
+        {
+            // The safe area and the canvas settle after the first frame, and tablets can change shape.
+            if (BoardArea() != m_ShownArea)
+                ShowBoard();
+            Tick(Time.deltaTime);
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (!Session.IsSolved)
+                LevelTime += deltaTime;
+            m_View.Tick(deltaTime);
+            m_ContinueHint.SetActive(CanContinue);
+        }
+
+        public void Open(int index)
+        {
+            LevelIndex = index;
+            Session = new LevelSession(Level.CreateBoard());
+            LevelTime = 0;
+            m_LevelLabel.SetText("Level {0}", index + 1);
+            m_ContinueHint.SetActive(false);
+            ShowBoard();
+        }
+
+        public void Tap(int cell)
+        {
+            TapResult result = Session.Tap(cell);
+            if (result != TapResult.Rotated && result != TapResult.Solved)
+                return;
+            m_View.Refresh(cell);
+            if (result == TapResult.Solved)
+                m_View.PlayWin();
+        }
+
+        public void Restart()
+        {
+            Session.Restart();
+            LevelTime = 0;
+            m_ContinueHint.SetActive(false);
+            ShowBoard();
+        }
+
+        /// <summary>Opens the next level after a win; the last one leads back to the first.</summary>
+        public void Continue()
+        {
+            if (CanContinue)
+                Open((LevelIndex + 1) % LevelCount);
+        }
+
+        /// <summary>A finger touched the screen here, in pixels.</summary>
+        public void TouchAt(Vector2 screenPoint)
+        {
+            Vector2 world = m_Camera.ScreenToWorldPoint(screenPoint);
+            if (!AcceptsTouches || world.y > m_ShownArea.yMax) // the top bar has its own buttons
+                return;
+            if (Session.IsSolved)
+                Continue();
+            else
+                Tap(m_View.CellAt(world));
+        }
+
+        private void ShowBoard()
+        {
+            m_ShownArea = BoardArea();
+            m_View.Show(Session, m_ShownArea);
+        }
+
+        private Rect BoardArea()
+        {
+            m_BoardArea.GetWorldCorners(m_Corners); // screen pixels on an overlay canvas
+            Vector2 min = m_Camera.ScreenToWorldPoint(m_Corners[0]);
+            Vector2 max = m_Camera.ScreenToWorldPoint(m_Corners[2]);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+    }
+}
