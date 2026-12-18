@@ -2050,6 +2050,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Runtime.View.BoardView
   m_PiecePrefab: {fileID: 6133934476456127990, guid: e0fb8c636f962cf4599fd51b3eb51e15, type: 3}
+  m_SparkPrefab: {fileID: 2105680265936860844, guid: 49c0b3b5d7eae6549bf609cb27be59b3, type: 3}
   m_Art: {fileID: 11400000, guid: 3aad571a2dc371845814788b37664037, type: 2}
   m_Palette: {fileID: 11400000, guid: 6d971e62c4a6a6741a74aa87936c701d, type: 2}
 --- !u!4 &2103141596

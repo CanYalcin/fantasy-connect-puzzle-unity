@@ -23,6 +23,13 @@ namespace Game.Editor
         private const float k_RimInset = 0.09f;
         private const float k_RimWidth = 0.035f;
 
+        private const float k_DeckWidth = 0.21f;
+        private const float k_DeckLength = 0.5f;
+        private const float k_DeckShadow = 0.16f;
+        private const float k_MoonRadius = 0.52f;
+
+        private static readonly Vector2[] s_BridgeUnder = { SideMiddle(1), SideMiddle(4) };
+
         // Pixels added around the outline Unity cuts from the alpha; without them it trims tips and glow.
         private const uint k_OutlineMargin = 32;
 
@@ -40,8 +47,15 @@ namespace Game.Editor
             art.Rim = Draw("Rim", p => Fill(Mathf.Abs(HexDistance(p) + k_RimInset) - k_RimWidth));
             art.HintRing = Draw("HintRing", p => Fill(Mathf.Abs(p.magnitude - 0.6f) - k_RimWidth));
             art.Rune = Draw("Rune", p => Fill(p.magnitude - 0.38f));
-            art.RuneMark = Draw("RuneMark", p => Fill(SunDistance(p)));
-            art.Source = Draw("Source", p => Fill(StarDistance(p)));
+            art.SunMark = Draw("SunMark", p => Fill(SunDistance(p)));
+            art.MoonMark = Draw("MoonMark", p => Fill(CrescentDistance(p, 0.25f)));
+            art.SunSource = Draw("SunSource", p => Fill(StarDistance(p, 8, 0.56f, 0.32f)));
+            art.MoonSource = Draw("MoonSource", p => Fill(p.magnitude - k_MoonRadius));
+            art.MoonShade = Draw("MoonShade", p => Fill(Mathf.Max(p.magnitude - k_MoonRadius + 0.05f, (p - new Vector2(0.22f, 0.1f)).magnitude - 0.42f)));
+            art.Spark = Draw("Spark", p => Fill(StarDistance(p, 5, 0.5f, 0.11f)));
+            art.BridgeDeck = Draw("BridgeDeck", p => Fill(Mathf.Max(Mathf.Abs(p.x) - k_DeckWidth, Mathf.Abs(p.y) - k_DeckLength)));
+            art.BridgeUnder = Draw("BridgeUnder", p => Fill(Mathf.Max(PathDistance(p, s_BridgeUnder) - k_LineWidth, k_DeckWidth - Mathf.Abs(p.x))) * Mathf.Lerp(0.35f, 1, OutOfShadow(p)));
+            art.BridgeUnderGlow = Draw("BridgeUnderGlow", p => Glow(PathDistance(p, s_BridgeUnder)) * OutOfShadow(p));
             art.Shapes = new LineArt.Shape[PieceShapes.All.Length];
             for (int i = 0; i < art.Shapes.Length; i++)
             {
@@ -76,16 +90,26 @@ namespace Game.Editor
             return Mathf.Min(p.magnitude - 0.12f, SegmentDistance(folded, new Vector2(0.19f, 0), new Vector2(0.26f, 0)) - 0.025f);
         }
 
-        // Eight points, so that the source cannot be mistaken for a rune
-        private static float StarDistance(Vector2 p)
+        // A disc with a second one cut out of it
+        private static float CrescentDistance(Vector2 p, float radius)
         {
-            float turn = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(p.y, p.x), Mathf.PI / 4) - Mathf.PI / 8);
+            p.x -= radius * 0.15f; // looks centred
+            return Mathf.Max(p.magnitude - radius, radius * 0.8f - (p - new Vector2(0.45f, 0.2f) * radius).magnitude);
+        }
+
+        private static float StarDistance(Vector2 p, int points, float outer, float inner)
+        {
+            float half = Mathf.PI / points;
+            float turn = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(p.y, p.x), half * 2) - half);
             var folded = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * p.magnitude;
-            var tip = new Vector2(Mathf.Cos(Mathf.PI / 8), Mathf.Sin(Mathf.PI / 8)) * 0.56f;
-            var notch = new Vector2(0.32f, 0);
+            var tip = new Vector2(Mathf.Cos(half), Mathf.Sin(half)) * outer;
+            var notch = new Vector2(inner, 0);
             Vector2 edge = (tip - notch).normalized;
             return Vector2.Dot(folded - notch, new Vector2(edge.y, -edge.x));
         }
+
+        // 0 at the edge of the deck, 1 where its shadow ends
+        private static float OutOfShadow(Vector2 p) => Mathf.Clamp01((Mathf.Abs(p.x) - k_DeckWidth) / k_DeckShadow);
 
         private static float PathDistance(Vector2 p, Vector2[] path)
         {

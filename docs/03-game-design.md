@@ -63,7 +63,7 @@ The fork and four-way shapes were chosen by measurement: with other shapes, up t
 - **Sources** have a type. World 1 has one type; world 2 has two (working names: sun and moon).
 - **Channels are neutral.** A channel takes the type of the source that reaches it.
 - **Runes** have a type and light only when reached by their own type. A rune reached by the other type stays dark and flickers.
-- **Short circuit:** when the two networks touch, each piece (or bridge channel) takes the type of its nearest source. Sparks appear where the two types meet. The rest of the board keeps its light, so brief contacts while rotating do not make it flicker.
+- **Short circuit:** when the two networks touch, each piece (or bridge channel) takes the type of its nearest source. Sparks appear where the two types meet. A piece that both reach at the same distance stays dark, with a spark on it. The rest of the board keeps its light, so brief contacts while rotating do not make it flicker.
 - **Open end:** a connection facing an empty cell, the board edge, or a neighbour without a matching connection.
 
 **Win condition:**
@@ -167,6 +167,8 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 - Boards grow from small to the 7 × 11 maximum.
 - About a third of the levels have a rotationally symmetric solution, including every breather. Players who notice can copy part of the solution, so most of the hardest levels stay asymmetric.
 - Hard levels may require a what-if: assume one direction, follow it, see if it breaks. One well-chosen assumption must be enough.
+- World 2: one or two bridges in a level, because they make boards easier. *Crossing* needs a bridge that carries both energies.
+- Breathers are small boards. In the first playtest of world 1, size decided how long a level took, not symmetry.
 - Difficulty labels are provisional; they are corrected by the solver's difficulty rating and playtests on a phone.
 
 **World 1 as built.** All from the generator, chosen by eye; tests keep the rules above. Taps are the fewest that solve the level.

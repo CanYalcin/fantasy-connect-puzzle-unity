@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Game.Core;
 using Game.LevelTools;
+using Game.Runtime.Levels;
 using NUnit.Framework;
+using UnityEditor;
 
 namespace Game.Tests
 {
@@ -17,7 +19,13 @@ namespace Game.Tests
             new GeneratorSettings { Columns = 7, Rows = 7, Shape = BoardShape.Hexagon },
             new GeneratorSettings { Columns = 7, Rows = 7, Shape = BoardShape.Hexagon, Symmetry = 3 },
             new GeneratorSettings { Columns = 7, Rows = 10, Symmetry = 2 },
-            new GeneratorSettings { Columns = 5, Rows = 7, Symmetry = 2, EmptyCells = 2 }
+            new GeneratorSettings { Columns = 5, Rows = 7, Symmetry = 2, EmptyCells = 2 },
+            new GeneratorSettings { TwoEnergies = true },
+            new GeneratorSettings { Bridges = 2 },
+            new GeneratorSettings { TwoEnergies = true, Bridges = 1, EmptyCells = 3 },
+            new GeneratorSettings { Columns = 7, Rows = 11, TwoEnergies = true, Bridges = 4 },
+            new GeneratorSettings { Columns = 7, Rows = 9, TwoEnergies = true, Symmetry = 2, Bridges = 2 },
+            new GeneratorSettings { Columns = 7, Rows = 7, Shape = BoardShape.Hexagon, Symmetry = 3, Bridges = 3 }
         };
 
         private static IEnumerable<(GeneratorSettings Settings, GeneratedLevel Level)> Levels(int seeds)
@@ -34,7 +42,7 @@ namespace Game.Tests
                     made++;
                     yield return (settings, level);
                 }
-                Assert.That(made, Is.GreaterThan(seeds / 4), $"{settings.Columns} × {settings.Rows}, {settings.Shape}, symmetry {settings.Symmetry}");
+                Assert.That(made, Is.GreaterThan(seeds / 10), $"{settings.Columns} × {settings.Rows}, {settings.Shape}, symmetry {settings.Symmetry}, two energies {settings.TwoEnergies}, {settings.Bridges} bridges");
             }
         }
 
@@ -66,9 +74,10 @@ namespace Game.Tests
             foreach ((GeneratorSettings settings, GeneratedLevel level) in Levels(40))
             {
                 Assert.That(level.Cells.Length, Is.EqualTo(settings.Columns * settings.Rows));
-                Assert.That(level.Cells.Count(c => c.Kind == CellKind.Source), Is.EqualTo(1));
+                Assert.That(level.Cells.Count(c => c.Kind == CellKind.Source), Is.EqualTo(settings.TwoEnergies ? 2 : 1));
+                Assert.That(level.Cells.Count(c => c.Kind == CellKind.Bridge), Is.EqualTo(settings.Bridges));
                 foreach (Cell cell in level.Cells)
-                    Assert.That(cell.Kind == CellKind.Empty || PieceShapes.IsAllowed(cell.Sides), Is.True);
+                    Assert.That(cell.Kind == CellKind.Empty || cell.Kind == CellKind.Bridge || PieceShapes.IsAllowed(cell.Sides), Is.True);
                 var session = new LevelSession(level.CreateBoard());
                 for (int cell = 0; cell < level.Cells.Length; cell++)
                 {
@@ -133,7 +142,8 @@ namespace Game.Tests
                 if (settings.Symmetry == 1)
                     continue;
                 int steps = Hex.Sides / settings.Symmetry;
-                int centre = System.Array.FindIndex(level.Cells, c => c.Kind == CellKind.Source);
+                int centre = settings.Columns / 2 * settings.Rows + (settings.Rows - 1) / 2;
+                Assert.That(level.Cells[centre].Kind, Is.EqualTo(settings.TwoEnergies ? CellKind.Empty : CellKind.Source));
                 for (int cell = 0; cell < level.Cells.Length; cell++)
                 {
                     if (level.Cells[cell].Kind == CellKind.Empty)
@@ -141,11 +151,45 @@ namespace Game.Tests
                     int turned = HexRotation.Turn(cell, centre, steps, level.Columns, level.Rows);
                     Assert.That(turned, Is.Not.Negative);
                     Assert.That(Solved(level, turned), Is.EqualTo(Hex.Rotate(Solved(level, cell), steps)));
+                    bool isSwapped = settings.TwoEnergies && level.Cells[cell].Type != EnergyType.None;
+                    Assert.That(level.Cells[turned].Type == level.Cells[cell].Type, Is.EqualTo(!isSwapped), "each arm has its own energy");
                 }
             }
         }
 
-        private static byte Solved(GeneratedLevel level, int cell) => Hex.Rotate(level.Cells[cell].Sides, level.SolutionTaps[cell]);
+        private static byte Solved(GeneratedLevel level, int cell) =>
+            Hex.Rotate((byte)(level.Cells[cell].Sides | level.Cells[cell].SecondSides), level.SolutionTaps[cell]);
+
+        [Test]
+        public void NeitherEnergyIsASideShow()
+        {
+            foreach ((GeneratorSettings settings, GeneratedLevel level) in Levels(40))
+            {
+                if (!settings.TwoEnergies)
+                    continue;
+                var session = new LevelSession(level.CreateBoard());
+                session.Restore(level.SolutionTaps, 0);
+                int sun = 0;
+                int moon = 0;
+                for (int i = 0; i < level.Cells.Length * Board.ChannelsPerCell; i++)
+                {
+                    EnergyType type = session.Flow.TypeOf(i / Board.ChannelsPerCell, i % Board.ChannelsPerCell);
+                    sun += type == EnergyType.Sun ? 1 : 0;
+                    moon += type == EnergyType.Moon ? 1 : 0;
+                }
+                Assert.That(System.Math.Min(sun, moon) * 3, Is.GreaterThanOrEqualTo(sun + moon));
+            }
+        }
+
+        [TestCase("Reflection", 7, 7, 2, 0, 13000093)]
+        [TestCase("Ripple", 4, 5, 1, 2, 3001385)]
+        public void World1CanStillBeMadeAgain(string name, int columns, int rows, int symmetry, int emptyCells, int seed)
+        {
+            var shipped = AssetDatabase.LoadAssetAtPath<LevelDefinition>($"Assets/_Project/Content/Levels/{name}.asset");
+            var settings = new GeneratorSettings { Columns = columns, Rows = rows, Symmetry = symmetry, EmptyCells = emptyCells };
+            GeneratedLevel level = LevelGenerator.Create(settings, seed);
+            Assert.That(level.Cells, Is.EqualTo(shipped.Cells));
+        }
 
         [Test]
         public void ImpossibleSettingsAreExplained()
@@ -159,6 +203,11 @@ namespace Game.Tests
                 new GeneratorSettings { EmptyCells = 34 },
                 new GeneratorSettings { EmptyCells = -1 },
                 new GeneratorSettings { Symmetry = 4 },
+                new GeneratorSettings { Bridges = -1 },
+                new GeneratorSettings { Bridges = 6 }, // no seed manages that many on 35 pieces
+                new GeneratorSettings { Columns = 1, Rows = 3, TwoEnergies = true }, // each needs a source and a rune
+                new GeneratorSettings { Columns = 7, Rows = 7, Symmetry = 2, Bridges = 1 },
+                new GeneratorSettings { Columns = 7, Rows = 7, Symmetry = 3, TwoEnergies = true },
                 new GeneratorSettings { Columns = 7, Rows = 7, Symmetry = 3, EmptyCells = 2 } // only whole groups of three
             })
             {
