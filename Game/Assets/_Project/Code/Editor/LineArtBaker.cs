@@ -1,0 +1,158 @@
+using System;
+using System.IO;
+using Game.Core;
+using Game.Runtime.View;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Editor
+{
+    /// <summary>Draws the board's sprites from distance functions, white so that the palette can tint them.</summary>
+    public static class LineArtBaker
+    {
+        private const string k_Folder = "Assets/_Project/Art/Lines";
+        private const string k_Asset = "Assets/_Project/Art/LineArt.asset";
+        private const int k_Size = 432;
+
+        // In hex sides. The sprite reaches past the hex so that glow and line ends are not cut off.
+        private const float k_Reach = 1.3f;
+        private const float k_LineWidth = 0.09f;
+        private const float k_GlowWidth = 0.19f;
+        private const float k_GlowStrength = 0.55f;
+        private const float k_TileGap = 0.03f;
+
+        // Pixels added around the outline Unity cuts from the alpha; without them it trims tips and glow.
+        private const uint k_OutlineMargin = 32;
+
+        [MenuItem("Tools/Bake Line Art")]
+        public static void Bake()
+        {
+            Directory.CreateDirectory(k_Folder);
+            var art = AssetDatabase.LoadAssetAtPath<LineArt>(k_Asset);
+            if (art == null)
+            {
+                art = ScriptableObject.CreateInstance<LineArt>();
+                AssetDatabase.CreateAsset(art, k_Asset);
+            }
+            art.Tile = Draw("Tile", p => Fill(HexDistance(p) + k_TileGap));
+            art.Rune = Draw("Rune", p => Fill(p.magnitude - 0.38f));
+            art.RuneMark = Draw("RuneMark", p => Fill(SunDistance(p)));
+            art.Source = Draw("Source", p => Fill(StarDistance(p)));
+            art.Shapes = new LineArt.Shape[PieceShapes.All.Length];
+            for (int i = 0; i < art.Shapes.Length; i++)
+            {
+                byte sides = PieceShapes.All[i];
+                Vector2[] path = Path(sides);
+                art.Shapes[i] = new LineArt.Shape
+                {
+                    Sides = sides,
+                    Line = Draw($"Line{sides:00}", p => Fill(PathDistance(p, path) - k_LineWidth)),
+                    Glow = Draw($"Glow{sides:00}", p => Glow(PathDistance(p, path)))
+                };
+            }
+            EditorUtility.SetDirty(art);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static float Fill(float distance) => Mathf.Clamp01(0.5f - distance * k_Size / (2 * k_Reach));
+
+        private static float Glow(float distance) => k_GlowStrength * Mathf.Exp(-distance * distance / (k_GlowWidth * k_GlowWidth));
+
+        private static float HexDistance(Vector2 p)
+        {
+            p = new Vector2(Mathf.Abs(p.x), Mathf.Abs(p.y));
+            return Mathf.Max(p.y, p.x * 0.8660254f + p.y * 0.5f) - 0.8660254f;
+        }
+
+        // A small disc with eight rays
+        private static float SunDistance(Vector2 p)
+        {
+            float ray = Mathf.Repeat(Mathf.Atan2(p.y, p.x), Mathf.PI / 4) - Mathf.PI / 8;
+            var folded = new Vector2(Mathf.Cos(ray), Mathf.Sin(ray)) * p.magnitude;
+            return Mathf.Min(p.magnitude - 0.12f, SegmentDistance(folded, new Vector2(0.19f, 0), new Vector2(0.26f, 0)) - 0.025f);
+        }
+
+        // Eight points, so that the source cannot be mistaken for a rune
+        private static float StarDistance(Vector2 p)
+        {
+            float turn = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(p.y, p.x), Mathf.PI / 4) - Mathf.PI / 8);
+            var folded = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * p.magnitude;
+            var tip = new Vector2(Mathf.Cos(Mathf.PI / 8), Mathf.Sin(Mathf.PI / 8)) * 0.56f;
+            var notch = new Vector2(0.32f, 0);
+            Vector2 edge = (tip - notch).normalized;
+            return Vector2.Dot(folded - notch, new Vector2(edge.y, -edge.x));
+        }
+
+        private static float PathDistance(Vector2 p, Vector2[] path)
+        {
+            float nearest = float.MaxValue;
+            for (int i = 0; i < path.Length; i += 2)
+                nearest = Mathf.Min(nearest, SegmentDistance(p, path[i], path[i + 1]));
+            return nearest;
+        }
+
+        private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+        {
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, b - a) / (b - a).sqrMagnitude);
+            return (p - a - (b - a) * t).magnitude;
+        }
+
+        /// <summary>Line segments in pairs: a curve through the middle for two sides, spokes for any other number.</summary>
+        private static Vector2[] Path(byte sides)
+        {
+            int[] open = Array.FindAll(new[] { 0, 1, 2, 3, 4, 5 }, side => (sides >> side & 1) != 0);
+            Vector2[] ends = Array.ConvertAll(open, SideMiddle);
+            if (ends.Length != 2)
+            {
+                var spokes = new Vector2[ends.Length * 2];
+                for (int i = 0; i < ends.Length; i++)
+                    spokes[i * 2] = ends[i];
+                return spokes;
+            }
+            const int pieces = 32;
+            var curve = new Vector2[pieces * 2];
+            for (int i = 0; i < pieces; i++)
+            {
+                curve[i * 2] = Bend(ends[0], ends[1], (float)i / pieces);
+                curve[i * 2 + 1] = Bend(ends[0], ends[1], (i + 1f) / pieces);
+            }
+            return curve;
+        }
+
+        private static Vector2 Bend(Vector2 a, Vector2 b, float t) => a * ((1 - t) * (1 - t)) + b * (t * t);
+
+        private static Vector2 SideMiddle(int side)
+        {
+            float angle = Mathf.PI / 2 - side * Mathf.PI / 3;
+            return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.8660254f;
+        }
+
+        private static Sprite Draw(string name, Func<Vector2, float> alpha)
+        {
+            var texture = new Texture2D(k_Size, k_Size, TextureFormat.RGBA32, false);
+            var pixels = new Color32[k_Size * k_Size];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                var p = new Vector2(i % k_Size + 0.5f, i / k_Size + 0.5f) * (2 * k_Reach / k_Size) - Vector2.one * k_Reach;
+                pixels[i] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha(p) * 255));
+            }
+            texture.SetPixels32(pixels);
+            string path = $"{k_Folder}/{name}.png";
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = k_Size / (2 * k_Reach);
+            importer.mipmapEnabled = false;
+            importer.textureCompression = TextureImporterCompression.Uncompressed; // the atlas compresses
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteExtrude = k_OutlineMargin;
+            importer.SetTextureSettings(settings);
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+    }
+}
