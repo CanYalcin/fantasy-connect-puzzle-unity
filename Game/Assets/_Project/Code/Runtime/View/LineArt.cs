@@ -20,8 +20,16 @@ namespace Game.Runtime.View
         public Sprite Rim;
         public Sprite HintRing;
         public Sprite Rune;
-        public Sprite RuneMark;
-        public Sprite Source;
+        public Sprite SunMark;
+        public Sprite MoonMark;
+        public Sprite SunSource;
+        public Sprite MoonSource;
+        public Sprite MoonShade; // the dark part of it; the rest looks like a crescent
+        public Sprite Spark;
+
+        // The lower channel of a bridge, one step clockwise from the upper one and with a gap where that crosses.
+        public Sprite BridgeUnder;
+        public Sprite BridgeUnderGlow;
 
         /// <summary>The shape for these sides and the clockwise steps that turn it into place.</summary>
         public Shape Find(byte sides, out int steps)

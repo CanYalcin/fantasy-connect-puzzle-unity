@@ -63,7 +63,7 @@ The fork and four-way shapes were chosen by measurement: with other shapes, up t
 - **Sources** have a type. World 1 has one type; world 2 has two (working names: sun and moon).
 - **Channels are neutral.** A channel takes the type of the source that reaches it.
 - **Runes** have a type and light only when reached by their own type. A rune reached by the other type stays dark and flickers.
-- **Short circuit:** when the two networks touch, each piece (or bridge channel) takes the type of its nearest source. Sparks appear where the two types meet. The rest of the board keeps its light, so brief contacts while rotating do not make it flicker.
+- **Short circuit:** when the two networks touch, each piece (or bridge channel) takes the type of its nearest source. Sparks appear where the two types meet. A piece that both reach at the same distance stays dark, with a spark on it. The rest of the board keeps its light, so brief contacts while rotating do not make it flicker.
 - **Open end:** a connection facing an empty cell, the board edge, or a neighbour without a matching connection.
 
 **Win condition:**

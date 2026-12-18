@@ -19,7 +19,7 @@
 
 1. **A piece changes from sun to moon without going dark:** it takes the new colour at once. Task 1.
 2. **A rune is reached by the wrong energy:** its line glows in that colour, the rune itself stays dark and flickers. Task 1.
-3. **Both energies arrive at a piece at the same moment:** it stays dark, with sparks on both sides. Task 1.
+3. **Both energies arrive at a piece at the same moment:** it stays dark, with a spark on it. Task 1.
 4. **A bridge is turned many times quickly:** each channel keeps its own light. Task 1.
 5. **Two sources on a symmetric board:** the arms are each other's copy with the energies swapped, and the middle stays empty, because no piece can belong to both. Task 2.
 

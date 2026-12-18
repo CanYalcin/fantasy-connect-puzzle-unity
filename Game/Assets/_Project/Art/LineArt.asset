@@ -38,5 +38,11 @@ MonoBehaviour:
   Rim: {fileID: 21300000, guid: b0acb1c76eac0ef489e0b8c2f06988d6, type: 3}
   HintRing: {fileID: 21300000, guid: 6d1641abfafb635459461421a43a9535, type: 3}
   Rune: {fileID: 21300000, guid: c93984bc1b221564e947dc0343cf88e6, type: 3}
-  RuneMark: {fileID: 21300000, guid: 3f6b7ad6ecbd02d42b87e1beaf4614f4, type: 3}
-  Source: {fileID: 21300000, guid: 183ba22fe8203554795a93094edd7f24, type: 3}
+  SunMark: {fileID: 21300000, guid: 3f6b7ad6ecbd02d42b87e1beaf4614f4, type: 3}
+  MoonMark: {fileID: 21300000, guid: 2afa40662569e004b8f8dd434abfa0f3, type: 3}
+  SunSource: {fileID: 21300000, guid: 183ba22fe8203554795a93094edd7f24, type: 3}
+  MoonSource: {fileID: 21300000, guid: de021a9ecfeedcb42872086ce65a703b, type: 3}
+  MoonShade: {fileID: 21300000, guid: 8cf44f2892cd4dd4eb9412398530fd0c, type: 3}
+  Spark: {fileID: 21300000, guid: a3d49cd210e9b824d9b3e99ad1f1113e, type: 3}
+  BridgeUnder: {fileID: 21300000, guid: 4c5e815b04937e94faf262ff2a09d442, type: 3}
+  BridgeUnderGlow: {fileID: 21300000, guid: 09747e36fb8012b4695418926332ea0f, type: 3}

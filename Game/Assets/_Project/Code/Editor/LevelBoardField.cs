@@ -89,7 +89,7 @@ namespace Game.Editor
                     painter.LineTo(point);
             }
             painter.ClosePath();
-            Color tile = m_Flow.TypeOf(cell, 0) != EnergyType.None ? m_Palette.PoweredTile : m_Palette.Tile;
+            Color tile = TileColour(cell);
             tile.a = isEmpty ? 0.15f : 1;
             painter.fillColor = tile;
             painter.Fill();
@@ -103,11 +103,43 @@ namespace Game.Editor
         private void DrawPiece(Painter2D painter, HexLayout layout, int cell)
         {
             Vector2 centre = Centre(layout, cell);
-            byte sides = m_Board.SidesOf(cell, 0);
-            Color colour = m_Flow.TypeOf(cell, 0) != EnergyType.None ? m_Palette.PoweredLine : m_Palette.DimLine;
-            painter.strokeColor = colour;
             painter.lineWidth = layout.Side * 0.18f;
             painter.lineCap = LineCap.Round;
+            if (m_Board[cell].Kind == CellKind.Bridge)
+            {
+                DrawLine(painter, layout, cell, 1);
+                // Covers the middle of the lower channel, so that the two do not look joined.
+                painter.fillColor = TileColour(cell);
+                painter.BeginPath();
+                painter.Arc(centre, layout.Side * 0.3f, 0, 360);
+                painter.Fill();
+            }
+            DrawLine(painter, layout, cell, 0);
+            CellKind kind = m_Board[cell].Kind;
+            if (kind != CellKind.Source && kind != CellKind.Rune)
+                return;
+            bool isSource = kind == CellKind.Source;
+            bool isMoon = m_Board[cell].Type == EnergyType.Moon;
+            EnergyType energy = m_Flow.TypeOf(cell, 0);
+            bool isLit = energy == m_Board[cell].Type;
+            painter.fillColor = m_Palette.LineOf(isLit ? energy : EnergyType.None);
+            painter.BeginPath();
+            painter.Arc(centre, layout.Side * (isSource ? 0.48f : 0.36f), 0, 360);
+            painter.Fill();
+            painter.fillColor = m_Palette.MarkOf(isLit ? energy : EnergyType.None);
+            painter.BeginPath();
+            if (isMoon) // half a disc, against the full one of the sun
+                painter.Arc(centre, layout.Side * (isSource ? 0.3f : 0.2f), 90, 270);
+            else
+                painter.Arc(centre, layout.Side * (isSource ? 0.26f : 0.12f), 0, 360);
+            painter.Fill();
+        }
+
+        private void DrawLine(Painter2D painter, HexLayout layout, int cell, int channel)
+        {
+            Vector2 centre = Centre(layout, cell);
+            byte sides = m_Board.SidesOf(cell, channel);
+            painter.strokeColor = m_Palette.LineOf(m_Flow.TypeOf(cell, channel));
             painter.BeginPath();
             int openSides = OpenSides(sides);
             bool isFirst = true;
@@ -132,18 +164,9 @@ namespace Game.Editor
                 painter.QuadraticCurveTo(centre, last);
             }
             painter.Stroke();
-            if (m_Board[cell].Kind == CellKind.Channel)
-                return;
-            bool isSource = m_Board[cell].Kind == CellKind.Source;
-            painter.fillColor = colour;
-            painter.BeginPath();
-            painter.Arc(centre, layout.Side * (isSource ? 0.48f : 0.36f), 0, 360);
-            painter.Fill();
-            painter.fillColor = isSource ? m_Palette.PoweredMark : m_Palette.Tile;
-            painter.BeginPath();
-            painter.Arc(centre, layout.Side * (isSource ? 0.26f : 0.12f), 0, 360);
-            painter.Fill();
         }
+
+        private Color TileColour(int cell) => m_Palette.TileOf(m_Flow.TypeOf(cell, 0));
 
         private static int OpenSides(byte sides)
         {
