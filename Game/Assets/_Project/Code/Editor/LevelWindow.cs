@@ -27,6 +27,8 @@ namespace Game.Editor
 
         private const string k_TurnTool = "Turn piece";
         private const string k_SourceTool = "Make source";
+        private const string k_EnergyTool = "Swap sun and moon";
+        private const string k_BridgeTool = "Bridge";
         private const string k_EraseTool = "Erase";
 
         private static readonly string[] s_ShapeNames = { "End", "Sharp curve", "Wide curve", "Straight", "Y", "Fork", "Four-way" };
@@ -142,6 +144,10 @@ namespace Game.Editor
             var shape = new EnumField("Shape", m_Settings.Shape);
             shape.RegisterValueChangedCallback(change => m_Settings.Shape = (BoardShape)change.newValue);
             panel.Add(shape);
+            var energies = new Toggle("Two energies") { value = m_Settings.TwoEnergies };
+            energies.RegisterValueChangedCallback(change => m_Settings.TwoEnergies = change.newValue);
+            panel.Add(energies);
+            panel.Add(Slider("Bridges", 0, 12, m_Settings.Bridges, value => m_Settings.Bridges = value));
             var arms = new List<string> { "None", "2 arms", "3 arms" };
             var symmetry = new DropdownField("Symmetry", arms, m_Settings.Symmetry - 1);
             symmetry.RegisterValueChangedCallback(_ => m_Settings.Symmetry = symmetry.index + 1);
@@ -185,7 +191,7 @@ namespace Game.Editor
                 Refresh();
             });
             panel.Add(m_SolutionToggle);
-            List<string> tools = new[] { k_TurnTool }.Concat(s_ShapeNames).Append(k_SourceTool).Append(k_EraseTool).ToList();
+            List<string> tools = new[] { k_TurnTool }.Concat(s_ShapeNames).Append(k_BridgeTool).Append(k_SourceTool).Append(k_EnergyTool).Append(k_EraseTool).ToList();
             m_Tool = new DropdownField("Left click", tools, 0);
             panel.Add(m_Tool);
             panel.Add(new Label("Right click fixes a piece in its solution, or frees it.") { style = { whiteSpace = WhiteSpace.Normal, opacity = 0.7f } });
@@ -291,7 +297,7 @@ namespace Game.Editor
         }
 
         private static string SolutionOf(GeneratedLevel level) =>
-            string.Join(",", level.Cells.Select((cell, i) => Hex.Rotate(cell.Sides, level.SolutionTaps[i])));
+            string.Join(",", level.Cells.Select((cell, i) => Hex.Rotate((byte)(cell.Sides | cell.SecondSides), level.SolutionTaps[i])));
 
         private void ShowCandidate(int index)
         {
@@ -335,7 +341,9 @@ namespace Game.Editor
                 cells[cell] = WithFixToggled(cells[cell], cell);
             else
                 return;
-            if (m_Tool.value == k_SourceTool && button == 0 && cells[cell].Kind == CellKind.Source)
+            if (button == 0 && m_Tool.value == k_EnergyTool && cells[cell].Kind == CellKind.Source)
+                SwapOtherSource(cells, cell);
+            if (button == 0 && m_Tool.value == k_SourceTool && cells[cell].Kind == CellKind.Source)
                 RemoveOtherSources(cells, cell);
             if (button == 0 && m_Tool.value == k_TurnTool)
                 m_SolutionToggle.value = false; // turning changes the start, so show it
@@ -348,50 +356,70 @@ namespace Game.Editor
             switch (tool)
             {
                 case k_TurnTool:
-                    cell.Sides = Hex.Rotate(cell.Sides, 1);
-                    return cell;
+                    return Turned(cell, 1);
                 case k_EraseTool:
                     return default;
                 case k_SourceTool:
-                    if (cell.Kind != CellKind.Empty)
-                    {
-                        cell.Kind = CellKind.Source;
-                        cell.Type = EnergyType.Sun;
-                    }
+                    return cell.Kind == CellKind.Empty ? cell : new Cell { Kind = CellKind.Source, Sides = cell.Sides, Type = OwnType(cell) };
+                case k_EnergyTool:
+                    if (cell.Type != EnergyType.None)
+                        cell.Type = cell.Type == EnergyType.Sun ? EnergyType.Moon : EnergyType.Sun;
                     return cell;
+                case k_BridgeTool:
+                    return new Cell { Kind = CellKind.Bridge, Sides = 9, SecondSides = 18 };
                 default:
                     byte sides = PieceShapes.All[Array.IndexOf(s_ShapeNames, tool)];
                     return cell.Kind == CellKind.Source
-                        ? new Cell { Kind = CellKind.Source, Sides = sides, Type = EnergyType.Sun }
-                        : Piece(sides);
+                        ? new Cell { Kind = CellKind.Source, Sides = sides, Type = cell.Type }
+                        : Piece(sides, OwnType(cell));
             }
         }
 
-        private static Cell Piece(byte sides)
+        private static EnergyType OwnType(Cell cell) => cell.Type == EnergyType.None ? EnergyType.Sun : cell.Type;
+
+        private static Cell Turned(Cell cell, int steps)
+        {
+            cell.Sides = Hex.Rotate(cell.Sides, steps);
+            cell.SecondSides = Hex.Rotate(cell.SecondSides, steps);
+            return cell;
+        }
+
+        private static Cell Piece(byte sides, EnergyType type)
         {
             bool isEnd = (sides & (sides - 1)) == 0;
             return new Cell
             {
                 Kind = isEnd ? CellKind.Rune : CellKind.Channel,
                 Sides = sides,
-                Type = isEnd ? EnergyType.Sun : EnergyType.None
+                Type = isEnd ? type : EnergyType.None
             };
         }
 
         private Cell WithFixToggled(Cell cell, int index)
         {
             if (!cell.Fixed && m_Report?.Taps != null)
-                cell.Sides = Hex.Rotate(cell.Sides, m_Report.Taps[index]);
+                cell = Turned(cell, m_Report.Taps[index]);
             cell.Fixed = !cell.Fixed;
             return cell;
         }
 
+        /// <summary>One source per energy.</summary>
         private static void RemoveOtherSources(Cell[] cells, int source)
         {
             for (int cell = 0; cell < cells.Length; cell++)
             {
-                if (cell != source && cells[cell].Kind == CellKind.Source)
-                    cells[cell] = Piece(cells[cell].Sides);
+                if (cell != source && cells[cell].Kind == CellKind.Source && cells[cell].Type == cells[source].Type)
+                    cells[cell] = Piece(cells[cell].Sides, cells[cell].Type);
+            }
+        }
+
+        /// <summary>The source whose energy was just taken gets the other one.</summary>
+        private static void SwapOtherSource(Cell[] cells, int source)
+        {
+            for (int cell = 0; cell < cells.Length; cell++)
+            {
+                if (cell != source && cells[cell].Kind == CellKind.Source && cells[cell].Type == cells[source].Type)
+                    cells[cell] = WithTool(cells[cell], k_EnergyTool);
             }
         }
 

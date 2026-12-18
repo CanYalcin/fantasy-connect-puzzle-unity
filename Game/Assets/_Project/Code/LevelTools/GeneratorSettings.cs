@@ -18,6 +18,8 @@ namespace Game.LevelTools
         public const int MaxRows = 11;
 
         private const int k_MinPieces = 3;
+        private const int k_MinPiecesForTwo = 4; // a source and a rune each
+        private const int k_PiecesPerBridge = 7; // with more bridges hardly any seed works
 
         public int Columns = 5;
         public int Rows = 7;
@@ -28,6 +30,14 @@ namespace Game.LevelTools
 
         /// <summary>Cells left out at random, a multiple of the arms on symmetric boards.</summary>
         public int EmptyCells;
+
+        /// <summary>A sun and a moon. With two arms each arm gets one, and the cell in the middle stays empty.</summary>
+        public bool TwoEnergies;
+
+        /// <summary>Exactly this many, a multiple of the arms on symmetric boards.</summary>
+        public int Bridges;
+
+        internal bool HasSourceInCentre => Symmetry > 1 && !TwoEnergies;
 
         /// <summary>The cell that symmetric boards turn around.</summary>
         internal int Centre => Columns / 2 * Rows + (Rows - 1) / 2;
@@ -43,10 +53,19 @@ namespace Game.LevelTools
                 return "The number of empty cells cannot be negative.";
             if (EmptyCells % Symmetry != 0)
                 return $"With {Symmetry} arms, empty cells come in groups of {Symmetry}.";
-            int pieces = -EmptyCells;
+            if (TwoEnergies && Symmetry == 3)
+                return "Two energies cannot share three arms.";
+            if (Bridges < 0)
+                return "The number of bridges cannot be negative.";
+            if (Bridges % Symmetry != 0)
+                return $"With {Symmetry} arms, bridges come in groups of {Symmetry}.";
+            int pieces = -EmptyCells - (Symmetry > 1 && TwoEnergies ? 1 : 0);
             foreach (bool isUsable in UsableCells())
                 pieces += isUsable ? 1 : 0;
-            return pieces < k_MinPieces ? $"That leaves fewer than {k_MinPieces} pieces." : null;
+            int needed = TwoEnergies ? k_MinPiecesForTwo : k_MinPieces;
+            if (pieces < needed)
+                return $"That leaves fewer than {needed} pieces.";
+            return Bridges * k_PiecesPerBridge > pieces ? $"At most one piece in {k_PiecesPerBridge} may be a bridge." : null;
         }
 
         /// <summary>
