@@ -38,7 +38,8 @@ Game/                      Unity project
     Code/DevTools/         Game.DevTools    Dev build profile only
     Code/Editor/           Game.Editor      level window, art baking
     Tests/EditMode/        Game.Tests
-    Content/ Localization/ Prefabs/ Scenes/ Art/ Audio/ Fonts/ Settings/
+    Content/ Localization/ Prefabs/ Scenes/ Art/ Audio/ Fonts/
+  Assets/Settings/         render pipeline assets and build profiles
 ```
 
 `Core` and `LevelTools` set `noEngineReferences`, so the compiler rejects Unity calls there. References point one way: Runtime → Core, LevelTools → Core, Editor → all of them.
@@ -51,7 +52,9 @@ Game/                      Unity project
 - **Short circuit:** each channel takes the type of its nearest source. Where two types meet, the shared side sparks. If both arrive at the same distance, the piece itself sparks and belongs to neither.
 - **Win:** no open ends, no sparks, every channel powered, every rune lit by its own type.
 
-**A useful property.** A level cut from one tree of N pieces has exactly 2(N − 1) open sides. If all N pieces are connected, those sides can only form a tree. So a solved board never contains a loop, and the solver may rule loops out. With two sources the same holds for two separate trees.
+**A useful property.** A level cut from one tree of N channels has exactly 2(N − 1) open sides. If all N channels are connected and no end is open, those sides can only form a tree. So a board solved under the "no open ends" rule never contains a loop, and the solver may rule loops out. With two sources the same holds for two separate trees.
+
+N counts channels, not pieces: a branch that crosses its own tree over a bridge closes a ring of cells without closing a loop of channels. The solver therefore joins channels.
 
 ## 4. Runtime
 

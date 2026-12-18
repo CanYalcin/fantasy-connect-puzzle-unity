@@ -32,4 +32,36 @@ google-services.json
 Thumbs.db
 Desktop.ini
 
-# Unity rules are added together with the Unity project.
+# ---------------------------------------------------------------
+# Unity (based on github/gitignore Unity.gitignore), anchored to Game/
+# ---------------------------------------------------------------
+/Game/[Ll]ibrary/
+/Game/[Tt]emp/
+/Game/[Oo]bj/
+/Game/[Bb]uild/
+/Game/[Bb]uilds/
+/Game/[Ll]ogs/
+/Game/[Uu]ser[Ss]ettings/
+/Game/[Mm]emoryCaptures/
+/Game/[Rr]ecordings/
+/Game/.utmp/
+
+# Generated IDE projects
+*.csproj
+*.sln
+*.slnx
+*.user
+
+# Debug symbols, crash dumps, packages and test scenes
+*.pdb
+*.pdb.meta
+*.mdb
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+*.unitypackage
+*.unitypackage.meta
+/Game/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# Agent files written by the Unity Pipeline package
+/Game/.claude/
