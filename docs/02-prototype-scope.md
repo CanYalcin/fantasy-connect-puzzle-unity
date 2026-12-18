@@ -50,7 +50,7 @@ The prototype must prove that the core is fun, and look and feel polished enough
 - **Dev-build test switches:** win rule "no open ends" vs. "all runes lit only".
 - **Editor tools (time-boxed):**
   - Level editor.
-  - Solver/validator: checks for a unique solution and rates difficulty by counting points where local deduction stalls.
+  - Solver/validator: checks for a unique solution and rates difficulty by the reasoning a level needs.
   - Basic generator: grows a random tree from the source, puts runes at its leaves and scrambles the pieces. Candidates are curated by hand.
 - **Platforms:** Android build, tested on a real phone. Developed iOS-ready (no unabstracted platform code, safe areas, multiple aspect ratios). An iOS build is made only if a Mac is available. Without one, the portfolio says "iOS-ready, tested on Android".
 

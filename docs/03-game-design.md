@@ -1,7 +1,7 @@
 # Game Design (Prototype)
 
 Date: 2026-12-17
-Status: Agreed in conversation; written down here. Scope and success criteria: [`02-prototype-scope.md`](02-prototype-scope.md). Research behind the decisions: [`01-competitor-research.md`](01-competitor-research.md).
+Status: Agreed. Updated 2026-12-18 with measurements and a first playtest, see [`04-technical-design.md`](04-technical-design.md), section 7. Scope and success criteria: [`02-prototype-scope.md`](02-prototype-scope.md). Research behind the decisions: [`01-competitor-research.md`](01-competitor-research.md).
 
 ## 1. Intent
 
@@ -34,8 +34,8 @@ A portrait, one-handed logic puzzle on a hex grid: rotate the pieces so that ene
 
 ## 3. Board and controls
 
-- **Hex grid, portrait.** Board size at most about **7 columns × 11 rows**, so that each cell stays at least 48 dp wide on a ~360 dp-wide phone (Android's minimum touch target).
-- **Board shapes may be irregular:** cells can be empty. Empty cells hold nothing and have no connections.
+- **Hex grid, flat side up, portrait.** Board size at most about **7 columns × 11 rows**, so that each cell stays at least 48 dp wide on a ~360 dp-wide phone (Android's minimum touch target).
+- **Board shapes may be irregular:** cells can be empty. Empty cells hold nothing and have no connections. They make a level easier, so they belong in easy levels.
 - **Tap a piece:** it rotates 60° clockwise. No counter-clockwise rotation and no second gesture.
 - **Input buffering:** taps during a rotation animation queue up and are never lost.
 - **Everything rotates** (pieces, sources, runes) unless it is a fixed piece.
@@ -50,11 +50,11 @@ A piece has connections on some of its 6 sides. Shapes in the prototype (7 of th
 |---|---|
 | 1 | End (runes and sources use this shape too, or more connections for sources) |
 | 2 | Sharp curve (adjacent sides), wide curve (one side skipped), straight (opposite sides) |
-| 3 | Y (every other side), fork |
-| 4 | One four-way shape |
+| 3 | Y (every other side), fork (two adjacent sides plus one opposite the first) |
+| 4 | One four-way shape (three adjacent sides plus one opposite the middle of them) |
 | Bridge | Two straight channels crossing at 60° **without connecting** |
 
-The exact fork and four-way shapes are a level-design choice; the builder picks the most useful ones.
+The fork and four-way shapes were chosen by measurement: with other shapes, up to 79% of random boards could be filled in from the border without thinking; with these, 8%.
 
 ## 5. Energy rules
 
@@ -63,7 +63,7 @@ The exact fork and four-way shapes are a level-design choice; the builder picks 
 - **Sources** have a type. World 1 has one type; world 2 has two (working names: sun and moon).
 - **Channels are neutral.** A channel takes the type of the source that reaches it.
 - **Runes** have a type and light only when reached by their own type. A rune reached by the other type stays dark and flickers.
-- **Short circuit:** a piece (or bridge channel) reached by both types is shorted. It sparks and conducts neither type; pieces reachable only through it go dark.
+- **Short circuit:** when the two networks touch, each piece (or bridge channel) takes the type of its nearest source. Sparks appear where the two types meet. The rest of the board keeps its light, so brief contacts while rotating do not make it flicker.
 - **Open end:** a connection facing an empty cell, the board edge, or a neighbour without a matching connection.
 
 **Win condition (default):**
@@ -74,9 +74,9 @@ The exact fork and four-way shapes are a level-design choice; the builder picks 
 
 **Dev-build switch (alternative rule):** only "every rune lit by its own type and no short circuits".
 
-**How the rule test runs (builder's call, open to change):** decided early, on the first ~10 levels, before the rest are built. The user and 1–2 testers play those levels under both rules, switched from the dev build's settings. Boards built for "no open ends" usually have several solutions under the alternative rule, so the comparison is about feel, not difficulty. The remaining levels are designed, and checked for uniqueness by the solver, under the chosen rule only.
+**How the rule test runs (builder's call, open to change):** decided in the first playable build, on 5–6 small levels, before the solver is built, because the solver depends on the rule. The user and 1–2 testers play those levels under both rules, switched from the dev build's settings. All levels are then designed, and checked for uniqueness, under the chosen rule only.
 
-Loops are not forbidden by the rules. Levels are designed as trees so the intended solution has none; any arrangement that satisfies the rules wins.
+Players never need a "no loops" rule. Levels are cut from trees, and the pieces of a tree cannot form a loop on a solved board.
 
 ## 6. Screen flow
 
@@ -89,6 +89,7 @@ Level screen top bar: [Back] [Level N] [Restart]
 ```
 
 - **Play** opens the first unsolved level. Progression is strictly linear: level N+1 unlocks when level N is solved. World 2 starts after level 18.
+- **End of prototype** shows the time and taps for each level, so testers can share a screenshot.
 - **Back** returns to the main menu. The level keeps its current rotations.
 - **Restart** returns the level to its starting rotations.
 - **Win:** the board lights up, a short celebration plays (under 2 s), then a tap anywhere continues, so the player can look at the solved board.
@@ -97,8 +98,9 @@ Level screen top bar: [Back] [Level N] [Restart]
 
 - The next unsolved level.
 - The current rotations of the level in progress, restored on return.
+- Time and taps per level.
 - Settings.
-- Local only.
+- Local only; nothing is sent anywhere.
 
 ## 8. Feedback and feel
 
@@ -165,7 +167,9 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 - Each mechanic is introduced in at most 2 levels.
 - At most 1 easy level in a row.
 - Boards grow from small to the 7 × 11 maximum.
-- Difficulty labels are provisional; they are corrected by the solver's difficulty rating and playtests.
+- About a third of the levels have a rotationally symmetric solution, including every breather. Players who notice can copy part of the solution, so most of the hardest levels stay asymmetric.
+- Hard levels may require a what-if: assume one direction, follow it, see if it breaks. At most 3 per level.
+- Difficulty labels are provisional; they are corrected by the solver's difficulty rating and playtests on a phone.
 
 ## 13. Settings and languages
 
@@ -175,9 +179,9 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 ## 14. Level tools (design side)
 
 - **Level editor:** place pieces, sources, runes, fixed pieces, empty cells; set the solution orientation.
-- **Solver/validator:** confirms a level has exactly one solution and rates difficulty by how often local deduction stalls.
-- **Generator:** grows a random tree from the source(s), puts runes at the leaves, scrambles rotations. Output is curated by hand.
-- **Time box:** one pull request for the solver (uniqueness check and stall-count difficulty rating), one for the generator (tree, scramble, keep only unique-solution candidates). If the tools fall short after these two, the user decides before more time is spent.
+- **Solver/validator:** confirms a level has exactly one solution and rates difficulty by the kind of reasoning needed and by the number of "near misses": arrangements that look almost solved.
+- **Generator:** grows a random tree from the source(s), symmetric if wanted, puts runes at the leaves, scrambles rotations. Output is curated by hand.
+- **Time box:** one pull request for the solver (uniqueness check and difficulty rating), one for the generator (tree, scramble, keep only unique-solution candidates). If the tools fall short after these two, the user decides before more time is spent.
 - **Good enough:** every one of the 30 levels passes the solver, and at least half started from generator output.
 
 ## 15. Production
@@ -191,8 +195,5 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 
 ## 16. Left to the builder
 
-- Flat-top vs. pointy-top hex orientation.
-- Exact fork and four-way shapes.
-- How the scrambled starting rotations are chosen within the tap budget.
 - Exact animation timings, haptic strength and sound levels (tuned by playtesting).
 - Layout details of the main menu, settings and end screen, within the flow above.

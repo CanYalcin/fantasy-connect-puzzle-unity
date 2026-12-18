@@ -1,0 +1,169 @@
+# Technical Design (Prototype)
+
+Date: 2026-12-18
+Status: Agreed. Game rules and content: [`03-game-design.md`](03-game-design.md).
+
+## 1. Key decisions
+
+| Decision | Options considered | Chosen | Why |
+|---|---|---|---|
+| Rules code | plain C# core with a thin Unity view / logic inside MonoBehaviour cells | **Plain C# core** | The game, solver, generator and tests run the same rules. Two copies of the rules could drift apart, and the solver would approve levels the game cannot win. |
+| Engine | Unity 6.3 LTS / 6.7 LTS | **6.7 LTS (6000.7)** | New project, so upgrade problems do not apply; longer support. It is a first release: if the editor proves unstable during the first slice, the project moves to 6.3 while it is still small. |
+| Hex orientation | flat-top / pointy-top | **Flat-top** | With 7 columns on a 360 dp phone, cells are about 62 × 54 dp. Pointy-top gives 46 dp, below the 48 dp touch minimum. |
+| Scenes | one / menu and level | **One** | No loading between levels. |
+| Level storage | ScriptableObject / text files | **ScriptableObject** | No parser and no extra format; editable in the Inspector. |
+| HDR | on / off | **Off** | No bloom: glow is baked into the sprites. HDR costs an extra render target and a copy per frame on mobile GPUs. |
+| Optimized Frame Pacing | on / off | **Measured** | See section 8. |
+
+## 2. Foundation
+
+- URP with the 2D Renderer, unlit sprites. No post-processing, 2D lights or shadows.
+- uGUI with TextMeshPro for screens; the board is drawn with sprites in world space.
+- Input System package.
+- Android: IL2CPP, ARM64, portrait only, `Application.targetFrameRate = 60`.
+- iOS-ready: no platform code outside one small haptics class, safe areas respected, several aspect ratios.
+- New 6.7 projects enter Play Mode without a domain reload, so any static state needs an explicit reset. The design has one static entry point at most.
+- Not used: dependency-injection container, event bus, Addressables, tween library, analytics.
+- Adapted from the author's previous project: safe save file with backup, EN/TR text table, font asset, safe-area handling, Dev/Tester build profiles.
+
+### Layout
+
+```
+docs/
+Game/                      Unity project
+  Assets/_Project/
+    Code/Core/             Game.Core        rules, no UnityEngine
+    Code/LevelTools/       Game.LevelTools  solver and generator, editor only, no UnityEngine
+    Code/Runtime/          Game.Runtime     view, screens, save, audio
+    Code/DevTools/         Game.DevTools    Dev build profile only
+    Code/Editor/           Game.Editor      level window, art baking
+    Tests/EditMode/        Game.Tests
+    Content/ Localization/ Prefabs/ Scenes/ Art/ Audio/ Fonts/ Settings/
+```
+
+`Core` and `LevelTools` set `noEngineReferences`, so the compiler rejects Unity calls there. References point one way: Runtime → Core, LevelTools → Core, Editor → all of them.
+
+## 3. Core rules
+
+- **Piece:** a 6-bit mask of open sides, side 0 up and then clockwise. Rotating once is a 1-bit rotation of the mask. A bridge holds two masks, one per channel.
+- **Board:** cells in odd-column offset order. Each cell is empty or has a mask, a kind (channel, rune, source, bridge), an optional energy type and a fixed flag.
+- **Energy flow:** breadth-first search from all sources at once, over channels rather than cells, so a bridge is two independent nodes. The result per channel is its type and its distance from the source. Distance also drives the energy wave.
+- **Short circuit:** each channel takes the type of its nearest source. Where two types meet, the shared side sparks. If both arrive at the same distance, the piece itself sparks and belongs to neither.
+- **Win:** no open ends, no sparks, every channel powered, every rune lit by its own type.
+
+**A useful property.** A level cut from one tree of N pieces has exactly 2(N − 1) open sides. If all N pieces are connected, those sides can only form a tree. So a solved board never contains a loop, and the solver may rule loops out. With two sources the same holds for two separate trees.
+
+## 4. Runtime
+
+1. A tap is turned into a cell with hex arithmetic. No colliders.
+2. The board rotates the piece at once and recomputes the energy flow.
+3. The view animates toward the new state. Further taps apply immediately and extend the rotation, so none are lost.
+4. On a win, input stops, the wave plays, and the next tap loads the next level.
+
+The state is always ahead of the animation, never waiting for it. Screens are panels in the same scene.
+
+**Drawing.** An editor script bakes one texture per piece shape. The texture stores the line core, the glow and the distance from the piece centre in separate channels. One shared shader turns these into dim, powered and shimmering lines. Energy type and power go through the sprite colour, so all pieces share one material and batch together. The palette is a single asset.
+
+**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped.
+
+## 5. Solver
+
+Each piece keeps its set of possible orientations. Deductions shrink these sets until every piece is settled.
+
+| Tier | Reasoning | Example |
+|---|---|---|
+| 1 | Certain neighbour | The border or a settled neighbour leaves one orientation. |
+| 2 | Partial knowledge | The piece is open, but every remaining orientation closes this side. |
+| 3 | Whole network | No loops, no closed-off part, the two energies never join. |
+| 4 | What-if | Assume an orientation, deduce, and drop it on a contradiction. |
+
+- **Uniqueness:** after deduction, search the remaining orientations and stop at the second solution.
+- **Difficulty** is reported as two numbers:
+  1. The highest tier needed and how often it was needed.
+  2. **Near misses per piece:** arrangements in which only two connection ends do not fit. They look almost solved but need a large part undone. Counted exactly with a column-by-column dynamic program.
+- **Limits for shipped levels:** at most 3 what-if steps, none of them nested, and at most 16 near misses per piece. Both limits are calibrated with testers.
+
+## 6. Generator
+
+1. Grow a tree from each source. A branch is added only if the piece keeps an allowed shape.
+2. Put runes on the leaves.
+3. For symmetric boards, repeat every growth step 2 or 3 times around the centre. Rotational symmetry keeps the piece shapes intact; mirroring would not.
+4. Discard boards with several solutions or above the limits, and sort the rest by difficulty.
+5. Scramble: most pieces start 1–3 taps away. About one in seven starts correct, otherwise "no piece is right yet" becomes a clue.
+6. List the candidates in the editor window for curation.
+
+Bridges come with world 2: a branch may pass straight through an existing straight piece, which turns it into a bridge.
+
+**Level window:** edit cells, run the solver, generate candidates, play the level.
+
+**Time box:** one pull request for the solver, one for the generator.
+
+## 7. What was measured first
+
+A throwaway script (not in the repository) generated random hex boards before this design was written. Its solver agreed with a full enumeration on about 1,600 small boards.
+
+**Piece shapes matter most.** Full 7 × 11 boards, one source, 2,000 boards per row:
+
+| Fork | Four-way | Unique | Solvable with tier 1 alone |
+|---|---|---|---|
+| `000111` | `011011` | 99% | 79% |
+| `001011` | `011011` | 99.5% | 42% |
+| `001011` | `001111` | 98% | 36% |
+| **`001011`** | **`010111`** | **73%** | **8%** |
+
+- The chosen pair avoids the "fill in from the border" problem. Discarding the 27% with several solutions is cheap.
+- Empty cells make boards easier: 16 of them raised tier-1 boards from 42% to 90% (second row's shapes).
+- 20,000 full-size boards (all shapes with 1–4 sides allowed) took 12 s. About 160 were hard without needing a what-if.
+- Rotationally symmetric boards of 37 pieces stayed unique in 65–86% of cases and were about as hard: 23–24% fell to tier 1 alone, against 18% without symmetry.
+
+**First playtest** (one player, on a phone, nine generated levels):
+
+| Level | Pieces | Tier | Near misses per piece | Time |
+|---|---|---|---|---|
+| 1 | 35 | 3 | 14 | 3:27 (first level played) |
+| 2 | 35 | 4 | 5 | 2:20 |
+| 3 | 35 | 4 | 11 | 2:08 |
+| 4 | 48 | 3 | 10 | 1:29 |
+| 5 | 48 | 4 | 7 | 1:59 |
+| 6 | 63 | 4 | 16 | 3:19 |
+| 7, symmetric | 37 | 1 | 5 | 1:06 |
+| 8, symmetric | 37 | 3 | 8 | 1:08 |
+| 9, symmetric | 37 | 4 | **32** | about 15 min, six attempts |
+
+The tiers rated level 9 like level 3. Near misses were added because they set it apart. With one player and nine levels this is a lead, not a proof.
+
+Not measured yet: boards with bridges.
+
+## 8. Performance
+
+**Target:** 60 fps on the Redmi Note 8 Pro in portrait, under 1% late frames, no memory allocation when tapping or when energy flows.
+
+Profiling starts with the first playable build:
+
+1. **Frame pacing test:** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone. The cause is unknown and no source shows a fix in 6.7, so it is measured instead of assumed. One developer reports the opposite on a 90 Hz phone, so a 90 or 120 Hz phone is tested before the game reaches a wider audience.
+2. **Heaviest scene:** a full 7 × 11 board, two energies, the win wave. Measured again after the line effect is added and before testers get a build.
+3. **Heat:** one 20-minute session. If the phone warms up, the frame rate is lowered while nothing moves, since players think for long stretches.
+
+When something is slow: look up known causes and read the profiler first, then experiment. Results are recorded in this document.
+
+## 9. Testing
+
+**Automated (EditMode):**
+- Rules: connections, energy flow, short circuit, bridge, win.
+- Solver against full enumeration on small boards with fixed seeds.
+- Every shipped level: exactly one solution, allowed shapes, difficulty limits, tap budget, level rhythm.
+- Save: damaged or missing file, changed level.
+- Text: both languages complete, every character in the font.
+
+**By hand:**
+- The user plays each batch of about 10 levels, always on a phone. The same levels felt unsolvable on a PC.
+- Time and taps per level are stored on the phone and shown on the end screen. Nothing is sent anywhere; testers share a screenshot.
+
+## 10. Risks
+
+| Risk | Response |
+|---|---|
+| Unity 6.7 is new; users report import hangs | Decide at the end of the first slice whether to stay |
+| Difficulty numbers come from one player | Compare with 3–5 testers, adjust the limits |
+| Bridge levels may behave differently | Measure when world 2 starts, before its levels are made |
+| The rule test may prefer the other win rule | Run it before the solver is built; the solver depends on "no open ends" |
