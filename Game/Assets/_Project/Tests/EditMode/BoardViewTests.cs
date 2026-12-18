@@ -38,7 +38,7 @@ namespace Game.Tests
             Open(3, cells);
         }
 
-        private static SpriteRenderer Part(PieceView piece, string name) =>
+        private static SpriteRenderer Part(Component piece, string name) =>
             piece.GetComponentsInChildren<SpriteRenderer>(true).Single(renderer => renderer.name == name);
 
         [Test]
@@ -96,9 +96,12 @@ namespace Game.Tests
             Open(1, Sun(8), Pipe(9), Pipe(9), Moon(1));
             Assert.That(View.SparkCount, Is.EqualTo(1));
             Vector3 middle = (View.PieceAt(1).transform.position + View.PieceAt(2).transform.position) / 2;
-            Assert.That(Vector3.Distance(View.SparkAt(0), middle), Is.LessThan(0.01f));
+            Assert.That(Vector3.Distance(View.SparkAt(0).transform.position, middle), Is.LessThan(0.01f));
+            Assert.That(Part(View.SparkAt(0), "Sun").transform.right.y, Is.EqualTo(1).Within(0.01), "the sun comes from above");
+            Assert.That(Part(View.SparkAt(0), "Moon").transform.right.y, Is.EqualTo(-1).Within(0.01));
             m_Game.Tap(1);
             Assert.That(View.SparkCount, Is.Zero);
+            Assert.That(View.GetComponentsInChildren<SparkView>(), Is.Empty);
             m_Game.Tap(1);
             m_Game.Tap(1);
             Assert.That(View.SparkCount, Is.EqualTo(1));
@@ -112,7 +115,7 @@ namespace Game.Tests
             Open(1, Sun(8), Pipe(9), Pipe(9), Pipe(9), Moon(1));
             Assert.That(View.PieceAt(2).IsPowered, Is.False);
             Assert.That(View.SparkCount, Is.EqualTo(1));
-            Assert.That(Vector3.Distance(View.SparkAt(0), View.PieceAt(2).transform.position), Is.LessThan(0.01f));
+            Assert.That(Vector3.Distance(View.SparkAt(0).transform.position, View.PieceAt(2).transform.position), Is.LessThan(0.01f));
         }
 
         [Test]

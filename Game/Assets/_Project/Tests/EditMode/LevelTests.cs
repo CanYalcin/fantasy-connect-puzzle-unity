@@ -104,6 +104,7 @@ namespace Game.Tests
         }
 
         private const int k_World1 = 18;
+        private const int k_AllLevels = 30;
 
         [Test]
         public void World1AlternatesBetweenHardAndEasy()
@@ -148,6 +149,64 @@ namespace Game.Tests
                 Assert.That(level.SolutionTaps, Is.All.LessThanOrEqualTo(3), level.name);
         }
 
+        [Test]
+        public void TheMoonComesWithWorld2()
+        {
+            Assert.That(m_Levels.Length, Is.EqualTo(k_AllLevels));
+            for (int i = 0; i < k_AllLevels; i++)
+            {
+                EnergyType[] sources = m_Levels[i].Cells.Where(cell => cell.Kind == CellKind.Source).Select(cell => cell.Type).ToArray();
+                Assert.That(sources, Is.EquivalentTo(i < k_World1 ? new[] { EnergyType.Sun } : new[] { EnergyType.Sun, EnergyType.Moon }), m_Levels[i].name);
+            }
+        }
+
+        [Test]
+        public void SmallLevelsShowTheRulesOfWorld2()
+        {
+            Assert.That(m_Levels[18].Cells.Count(cell => cell.Kind == CellKind.Rune), Is.EqualTo(2), "one for each energy");
+            Assert.That(new LevelSession(m_Levels[19].CreateBoard()).Flow.HasShortCircuit, Is.True, "sparks from the start");
+            int[] bridges = m_Levels.Select(level => level.Cells.Count(cell => cell.Kind == CellKind.Bridge)).ToArray();
+            Assert.That(System.Array.FindIndex(bridges, count => count > 0), Is.EqualTo(22));
+            Assert.That(bridges, Is.All.LessThanOrEqualTo(2), "more would make the board easier");
+
+            LevelDefinition crossing = m_Levels[22];
+            var session = new LevelSession(crossing.CreateBoard());
+            session.Restore(crossing.SolutionTaps, 0);
+            int bridge = System.Array.FindIndex(crossing.Cells, cell => cell.Kind == CellKind.Bridge);
+            Assert.That(session.Flow.TypeOf(bridge, 0), Is.Not.EqualTo(session.Flow.TypeOf(bridge, 1)), "it carries both");
+        }
+
+        [Test]
+        public void TheFinaleBringsBothEnergiesTogether()
+        {
+            LevelDefinition finale = m_Levels[k_AllLevels - 1];
+            var random = new System.Random(1);
+            var session = new LevelSession(finale.CreateBoard());
+            int contacts = 0;
+            for (int i = 0; i < 3000; i++)
+            {
+                session.Restore(System.Array.ConvertAll(finale.Cells, cell => (byte)(cell.Kind == CellKind.Empty ? 0 : random.Next(Hex.Sides))), 0);
+                contacts += session.Flow.HasShortCircuit ? 1 : 0;
+            }
+            Assert.That(contacts, Is.GreaterThan(60), "otherwise it is two separate puzzles");
+        }
+
+        [Test]
+        public void World2HasOneSmallBreather()
+        {
+            for (int i = 19; i < k_AllLevels; i++)
+                Assert.That(Solver.Solve(m_Levels[i].CreateBoard()).HardestTier == Tier.CertainNeighbour, Is.EqualTo(i == 22 || i == 25), m_Levels[i].name);
+            Assert.That(m_Levels[25].Cells.Count(cell => cell.Kind != CellKind.Empty), Is.LessThan(30));
+            foreach (int i in new[] { 25, 29 })
+            {
+                LevelDefinition level = m_Levels[i];
+                int centre = level.Columns / 2 * level.Rows + (level.Rows - 1) / 2;
+                Assert.That(IsSameAfter(level, centre, 3), Is.True, level.name);
+                int sun = System.Array.FindIndex(level.Cells, cell => cell.Kind == CellKind.Source);
+                Assert.That(level.Cells[HexRotation.Turn(sun, centre, 3, level.Columns, level.Rows)].Kind, Is.EqualTo(CellKind.Source));
+            }
+        }
+
         /// <summary>Whether the solution looks the same after turning it around its source by a half or a third.</summary>
         private static bool IsSymmetric(LevelDefinition level)
         {
@@ -168,6 +227,7 @@ namespace Game.Tests
             return true;
         }
 
-        private static byte SolvedSides(LevelDefinition level, int cell) => Hex.Rotate(level.Cells[cell].Sides, level.SolutionTaps[cell]);
+        private static byte SolvedSides(LevelDefinition level, int cell) =>
+            Hex.Rotate((byte)(level.Cells[cell].Sides | level.Cells[cell].SecondSides), level.SolutionTaps[cell]);
     }
 }

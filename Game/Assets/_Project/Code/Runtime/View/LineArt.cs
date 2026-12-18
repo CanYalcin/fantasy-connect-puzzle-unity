@@ -25,7 +25,8 @@ namespace Game.Runtime.View
         public Sprite SunSource;
         public Sprite MoonSource;
         public Sprite MoonShade; // the dark part of it; the rest looks like a crescent
-        public Sprite Spark;
+        public Sprite SparkBurst; // one half, towards +x
+        public Sprite SparkCore;
 
         public Sprite BridgeDeck; // lies under the upper channel
 

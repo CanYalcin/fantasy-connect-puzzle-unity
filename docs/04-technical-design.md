@@ -67,7 +67,7 @@ The state is always ahead of the animation, never waiting for it. Screens are pa
 
 **Drawing.** An editor script bakes one texture per piece shape. The texture stores the line core, the glow and the distance from the piece centre in separate channels. One shared shader turns these into dim, powered and shimmering lines. Energy type and power go through the sprite colour, so all pieces share one material and batch together. The palette is a single asset.
 
-**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped. The game continues at the first level without a result, so a level added by an update is not skipped.
+**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped. The game continues at the first level without a result, so a level added by an update is not skipped, even after "Play again".
 
 ## 5. Solver
 
@@ -178,6 +178,15 @@ The tiers rated level 9 like level 3. Near misses were added because they set it
 - Time follows the number of pieces (rank correlation 0.74) and near misses per piece (0.67) much better than the hardest step (0.35).
 - Symmetry did not make levels quicker. Breather 13 took longer than the hard level 12. What makes a breather is a small board.
 - Still one player, so these are leads to check with the testers.
+
+**Third playtest** (the same player, world 2). The player was watching something else meanwhile, so only taps are compared, as a multiple of the fewest possible:
+
+| Level | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Taps / fewest | 1.3 | 1.7 | 1.9 | **2.7** | 1.2 | 1.7 | 1.9 | 1.2 | 1.5 | **2.6** | 1.4 | 2.0 |
+
+- The two that took the most attempts, 22 and 28, need a what-if and have no bridge. That fits the measurement below. The small levels 19, 23 and 26 took the fewest.
+- Level 30 was replaced after this test, because the two energies could never meet in it.
 
 **Two energies and bridges** (800 to 10,000 generated boards per row; the hardest step is given as a share of the unique boards):
 
