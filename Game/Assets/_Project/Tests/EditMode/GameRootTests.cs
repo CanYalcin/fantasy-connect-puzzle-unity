@@ -1,6 +1,8 @@
+using System.IO;
 using Game.Core;
 using Game.Runtime;
 using Game.Runtime.Levels;
+using Game.Runtime.Saving;
 using Game.Runtime.View;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -17,6 +19,7 @@ namespace Game.Tests
     {
         private Scene m_Scene;
         private GameRoot m_Game;
+        private string m_Folder;
 
         [SetUp]
         public void OpenScene()
@@ -34,7 +37,13 @@ namespace Game.Tests
         }
 
         [TearDown]
-        public void CloseScene() => EditorSceneManager.ClosePreviewScene(m_Scene);
+        public void CloseScene()
+        {
+            EditorSceneManager.ClosePreviewScene(m_Scene);
+            if (m_Folder != null)
+                Directory.Delete(m_Folder, true);
+            m_Folder = null;
+        }
 
         private BoardView View => m_Game.View;
 
@@ -224,6 +233,80 @@ namespace Game.Tests
             }
         }
 
+        private static LevelDefinition ColumnLevel(params Cell[] cells)
+        {
+            var level = ScriptableObject.CreateInstance<LevelDefinition>();
+            level.Set(1, cells.Length, cells, new byte[cells.Length]);
+            return level;
+        }
+
+        [Test]
+        public void FixedPieceShakesAndStays()
+        {
+            Cell locked = Boards.Pipe(9);
+            locked.Fixed = true;
+            LevelDefinition level = ColumnLevel(Boards.Sun(1), locked, Boards.SunRune(1));
+            m_Game.Open(level);
+            PieceView piece = View.PieceAt(1);
+            Assert.That(piece.IsFixed, Is.True);
+            Assert.That(View.PieceAt(0).IsFixed, Is.False);
+            float angle = piece.TargetAngle;
+            for (int i = 0; i < 10; i++)
+            {
+                m_Game.Tap(1);
+                m_Game.Tick(0.03f);
+            }
+            Assert.That(piece.transform.localEulerAngles.z, Is.Not.Zero, "it shakes");
+            m_Game.Tick(1);
+            Assert.That(piece.transform.localRotation, Is.EqualTo(Quaternion.identity));
+            Assert.That(piece.TargetAngle, Is.EqualTo(angle));
+            Assert.That(m_Game.Session.Taps, Is.Zero);
+            Object.DestroyImmediate(level);
+        }
+
+        [Test]
+        public void HintShowsTheFirstTapOnly()
+        {
+            TapHint hint = m_Game.Hint;
+            Assert.That(hint.IsShown, Is.True);
+            int cell = View.CellAt(hint.transform.position);
+            Assert.That(m_Game.Level.SolutionTaps[cell], Is.Positive, "the piece has to be turned");
+            Assert.That(m_Game.Session.Board[cell].Kind, Is.Not.EqualTo(CellKind.Source), "the ring would hide in its star");
+            m_Game.Tap(cell);
+            Assert.That(hint.IsShown, Is.False);
+            m_Game.Restart();
+            Assert.That(hint.IsShown, Is.True);
+            m_Game.Open(1);
+            Assert.That(hint.IsShown, Is.False, "only on the first level");
+        }
+
+        [Test]
+        public void ContinuesWhereThePlayerStopped()
+        {
+            m_Game.Begin(NewStore());
+            Solve(); // no save afterwards: the app may be killed right here
+            m_Game.Begin(new ProgressStore(m_Folder));
+            Assert.That(m_Game.LevelIndex, Is.EqualTo(1));
+            Assert.That(m_Game.Session.Taps, Is.Zero);
+
+            int cell = FirstCell(CellKind.Channel);
+            m_Game.Tap(cell);
+            m_Game.Tap(cell);
+            m_Game.Tick(3);
+            m_Game.SaveLevel();
+            m_Game.Begin(new ProgressStore(m_Folder));
+            Assert.That(m_Game.LevelIndex, Is.EqualTo(1));
+            Assert.That(m_Game.Session.Taps, Is.EqualTo(2));
+            Assert.That(m_Game.LevelTime, Is.EqualTo(3).Within(0.01));
+            float shown = View.PieceAt(cell).TargetAngle;
+            m_Game.Restart();
+            Assert.That(shown - View.PieceAt(cell).TargetAngle, Is.EqualTo(-120).Within(0.01), "the view shows the saved turns");
+
+            m_Game.ResetProgress();
+            Assert.That(m_Game.LevelIndex, Is.Zero);
+            Assert.That(new ProgressStore(m_Folder).Load().NextLevel, Is.Zero);
+        }
+
         [Test]
         public void OpensALevelThatIsNotInTheList()
         {
@@ -245,14 +328,101 @@ namespace Game.Tests
             Object.DestroyImmediate(level);
         }
 
-        [Test]
-        public void LastLevelContinuesWithTheFirst()
+        private ProgressStore NewStore()
         {
+            m_Folder = Directory.CreateDirectory(Path.Combine(Application.temporaryCachePath, "GameRootTests")).FullName;
+            var store = new ProgressStore(m_Folder);
+            store.Delete();
+            return store;
+        }
+
+        [Test]
+        public void LastLevelLeadsToTheEndScreen()
+        {
+            m_Game.Begin(NewStore());
+            Solve();
             m_Game.Open(m_Game.LevelCount - 1);
+            m_Game.Tick(75);
             Solve();
             m_Game.Tick(2);
             m_Game.Continue();
+            Assert.That(m_Game.End.IsShown, Is.True);
+            Assert.That(m_Game.End.PlayAgain.interactable, Is.False, "a second tap on the hint below must not close it");
+            m_Game.Tick(1.1f);
+            Assert.That(m_Game.End.PlayAgain.interactable, Is.True);
+            string table = m_Game.End.Text;
+            Assert.That(table, Does.Contain("1:15"));
+            Assert.That(table, Does.Contain(m_Game.Session.Taps.ToString()));
+            Assert.That(table.Split('–').Length - 1, Is.EqualTo(2 * (m_Game.LevelCount - 2)), "levels without a result");
+
+            int index = m_Game.LevelIndex;
+            m_Game.TouchAt(ScreenPointOf(FirstCell(CellKind.Channel)));
+            Assert.That(m_Game.LevelIndex, Is.EqualTo(index), "the board behind it does not react");
+        }
+
+        [Test]
+        public void EndScreenIsBackAtTheNextStart()
+        {
+            ProgressStore store = NewStore();
+            Progress progress = AllSolved();
+            progress.Solve(m_Game.LevelCount + 5, "Gone", 1, 1); // an older version had more levels
+            store.Save(progress);
+            m_Game.Begin(new ProgressStore(m_Folder));
+            Assert.That(m_Game.End.IsShown, Is.True);
+
+            m_Game.PlayAgain();
+            Assert.That(m_Game.End.IsShown, Is.False);
             Assert.That(m_Game.LevelIndex, Is.Zero);
+            m_Game.Begin(new ProgressStore(m_Folder));
+            Assert.That(m_Game.End.IsShown, Is.False);
+            Assert.That(new ProgressStore(m_Folder).Load().Results.Count, Is.EqualTo(m_Game.LevelCount + 1), "the results stay");
+        }
+
+        [Test]
+        public void ANewLevelIsNotSkippedAfterAnUpdate()
+        {
+            ProgressStore store = NewStore();
+            Progress progress = AllSolved();
+            progress.Results.RemoveAt(1); // this one was not in the list when the player finished
+            store.Save(progress);
+            m_Game.Begin(new ProgressStore(m_Folder));
+            Assert.That(m_Game.End.IsShown, Is.False);
+            Assert.That(m_Game.LevelIndex, Is.EqualTo(1));
+        }
+
+        private Progress AllSolved()
+        {
+            var progress = new Progress();
+            for (int i = 0; i < m_Game.LevelCount; i++)
+            {
+                m_Game.Open(i);
+                progress.Solve(i, m_Game.Level.name, 1, 1);
+            }
+            return progress;
+        }
+
+        [Test]
+        public void DraftsLeaveTheProgressAlone()
+        {
+            ProgressStore store = NewStore();
+            store.Save(AllSolved());
+            m_Game.Begin(store);
+            LevelDefinition draft = ColumnLevel(Boards.Sun(8), Boards.Pipe(36), Boards.SunRune(1));
+            m_Game.Open(draft);
+            Assert.That(m_Game.End.IsShown, Is.False, "it would cover the draft");
+            m_Game.SaveLevel();
+            m_Game.Tap(1);
+            Assert.That(m_Game.Session.IsSolved, Is.True);
+            m_Game.Open(0); // going on in the list after a draft is still only trying out
+            m_Game.Tap(FirstCell(CellKind.Channel));
+            m_Game.SaveLevel();
+            m_Game.Restart();
+            Solve();
+            Progress saved = new ProgressStore(m_Folder).Load();
+            Assert.That(saved.NextLevel, Is.EqualTo(m_Game.LevelCount));
+            Assert.That(saved.Results.Count, Is.EqualTo(m_Game.LevelCount));
+            Assert.That(saved.Level, Is.Null.Or.Empty);
+            Object.DestroyImmediate(draft);
         }
 
         [Test]

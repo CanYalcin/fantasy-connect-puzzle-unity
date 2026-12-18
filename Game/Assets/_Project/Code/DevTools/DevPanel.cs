@@ -18,7 +18,7 @@ namespace Game.DevTools
         private const float k_BaselineDpi = 160;
         private const float k_RowHeight = 48;
 
-        private static readonly Rect s_Panel = new Rect(8, 64, 210, 5 * k_RowHeight);
+        private static readonly Rect s_Panel = new Rect(8, 64, 210, 6 * k_RowHeight);
 
         private GameRoot m_Game;
         private AutoTapper m_Tapper;
@@ -77,6 +77,7 @@ namespace Game.DevTools
                 case 2: m_Game.Open((m_Game.LevelIndex + m_Game.LevelCount - 1) % m_Game.LevelCount); break;
                 case 3: m_Game.Open((m_Game.LevelIndex + 1) % m_Game.LevelCount); break;
                 case 4: m_Tapper.enabled = !m_Tapper.enabled; break;
+                case 5: m_Game.ResetProgress(); break;
             }
         }
 
@@ -100,6 +101,7 @@ namespace Game.DevTools
             DrawRow(2, "Previous level");
             DrawRow(3, "Next level");
             DrawRow(4, m_Tapper.enabled ? "Stop tapping" : "Tap by itself");
+            DrawRow(5, "Reset progress");
         }
 
         private static void DrawRow(int row, string text)

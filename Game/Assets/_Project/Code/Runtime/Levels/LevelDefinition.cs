@@ -19,6 +19,22 @@ namespace Game.Runtime.Levels
         public Cell[] Cells => m_Cells;
         public byte[] SolutionTaps => m_SolutionTaps;
 
+        /// <summary>Changes whenever the pieces do, so that an old save is not put on a changed level.</summary>
+        public int Stamp
+        {
+            get
+            {
+                var hash = 17;
+                unchecked
+                {
+                    hash = hash * 31 + m_Columns;
+                    foreach (Cell cell in m_Cells)
+                        hash = hash * 31 + ((int)cell.Kind | cell.Sides << 4 | cell.SecondSides << 10 | (int)cell.Type << 16 | (cell.Fixed ? 1 << 20 : 0));
+                }
+                return hash;
+            }
+        }
+
         public Board CreateBoard() => new Board(m_Columns, m_Rows, m_Cells);
 
 #if UNITY_EDITOR

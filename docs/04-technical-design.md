@@ -67,7 +67,7 @@ The state is always ahead of the animation, never waiting for it. Screens are pa
 
 **Drawing.** An editor script bakes one texture per piece shape. The texture stores the line core, the glow and the distance from the piece centre in separate channels. One shared shader turns these into dim, powered and shimmering lines. Energy type and power go through the sprite colour, so all pieces share one material and batch together. The palette is a single asset.
 
-**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped.
+**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped. The game continues at the first level without a result, so a level added by an update is not skipped.
 
 ## 5. Solver
 
@@ -195,7 +195,7 @@ Redmi Note 8 Pro, Android 11, portrait, Dev build, a board of 37 pieces, eight t
 
 **By hand:**
 - The user plays each batch of about 10 levels, always on a phone. The same levels felt unsolvable on a PC.
-- Time and taps per level are stored on the phone and shown on the end screen. Nothing is sent anywhere; testers share a screenshot.
+- Time and taps per level are stored on the phone and shown on the end screen. The game sends nothing anywhere; testers share a screenshot. Android's own backup may keep the save file in the player's Google account, so progress survives a new phone.
 
 ## 10. Risks
 

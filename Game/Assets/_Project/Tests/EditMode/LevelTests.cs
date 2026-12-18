@@ -3,6 +3,7 @@ using Game.LevelTools;
 using Game.Runtime.Levels;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace Game.Tests
 {
@@ -22,6 +23,26 @@ namespace Game.Tests
             m_Levels = list.Levels;
             Assert.That(m_Levels, Is.Not.Empty);
             Assert.That(m_Levels, Is.Unique);
+        }
+
+        [Test]
+        public void TheStampFollowsThePieces()
+        {
+            var level = ScriptableObject.CreateInstance<LevelDefinition>();
+            int StampOf(int columns, int rows, params Cell[] cells)
+            {
+                level.Set(columns, rows, cells, new byte[cells.Length]);
+                return level.Stamp;
+            }
+            Cell locked = Boards.Pipe(36);
+            locked.Fixed = true;
+            int stamp = StampOf(1, 2, Boards.Sun(8), Boards.Pipe(36));
+            Assert.That(StampOf(1, 2, Boards.Sun(8), Boards.Pipe(36)), Is.EqualTo(stamp));
+            Assert.That(StampOf(2, 1, Boards.Sun(8), Boards.Pipe(36)), Is.Not.EqualTo(stamp), "shape of the board");
+            Assert.That(StampOf(1, 2, Boards.Sun(8), Boards.Pipe(9)), Is.Not.EqualTo(stamp), "sides");
+            Assert.That(StampOf(1, 2, Boards.Sun(8), Boards.SunRune(36)), Is.Not.EqualTo(stamp), "kind");
+            Assert.That(StampOf(1, 2, Boards.Sun(8), locked), Is.Not.EqualTo(stamp), "fixed");
+            Object.DestroyImmediate(level);
         }
 
         [Test]
