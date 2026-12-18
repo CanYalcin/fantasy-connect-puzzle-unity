@@ -23,10 +23,11 @@ namespace Game.Editor
         private const float k_RimInset = 0.09f;
         private const float k_RimWidth = 0.035f;
 
-        private const float k_BridgeGap = 0.1f;
+        private const float k_DeckWidth = 0.21f;
+        private const float k_DeckLength = 0.5f;
+        private const float k_DeckShadow = 0.16f;
         private const float k_MoonRadius = 0.52f;
 
-        private static readonly Vector2[] s_BridgeOver = { SideMiddle(0), SideMiddle(3) };
         private static readonly Vector2[] s_BridgeUnder = { SideMiddle(1), SideMiddle(4) };
 
         // Pixels added around the outline Unity cuts from the alpha; without them it trims tips and glow.
@@ -52,8 +53,9 @@ namespace Game.Editor
             art.MoonSource = Draw("MoonSource", p => Fill(p.magnitude - k_MoonRadius));
             art.MoonShade = Draw("MoonShade", p => Fill(Mathf.Max(p.magnitude - k_MoonRadius + 0.05f, (p - new Vector2(0.22f, 0.1f)).magnitude - 0.42f)));
             art.Spark = Draw("Spark", p => Fill(StarDistance(p, 5, 0.5f, 0.11f)));
-            art.BridgeUnder = Draw("BridgeUnder", p => Fill(Mathf.Max(PathDistance(p, s_BridgeUnder) - k_LineWidth, k_LineWidth + k_BridgeGap - PathDistance(p, s_BridgeOver))));
-            art.BridgeUnderGlow = Draw("BridgeUnderGlow", p => Glow(PathDistance(p, s_BridgeUnder)) * Mathf.Clamp01((PathDistance(p, s_BridgeOver) - k_LineWidth) / k_BridgeGap));
+            art.BridgeDeck = Draw("BridgeDeck", p => Fill(Mathf.Max(Mathf.Abs(p.x) - k_DeckWidth, Mathf.Abs(p.y) - k_DeckLength)));
+            art.BridgeUnder = Draw("BridgeUnder", p => Fill(Mathf.Max(PathDistance(p, s_BridgeUnder) - k_LineWidth, k_DeckWidth - Mathf.Abs(p.x))) * Mathf.Lerp(0.35f, 1, OutOfShadow(p)));
+            art.BridgeUnderGlow = Draw("BridgeUnderGlow", p => Glow(PathDistance(p, s_BridgeUnder)) * OutOfShadow(p));
             art.Shapes = new LineArt.Shape[PieceShapes.All.Length];
             for (int i = 0; i < art.Shapes.Length; i++)
             {
@@ -105,6 +107,9 @@ namespace Game.Editor
             Vector2 edge = (tip - notch).normalized;
             return Vector2.Dot(folded - notch, new Vector2(edge.y, -edge.x));
         }
+
+        // 0 at the edge of the deck, 1 where its shadow ends
+        private static float OutOfShadow(Vector2 p) => Mathf.Clamp01((Mathf.Abs(p.x) - k_DeckWidth) / k_DeckShadow);
 
         private static float PathDistance(Vector2 p, Vector2[] path)
         {

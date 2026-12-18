@@ -27,7 +27,9 @@ namespace Game.Runtime.View
         public Sprite MoonShade; // the dark part of it; the rest looks like a crescent
         public Sprite Spark;
 
-        // The lower channel of a bridge, one step clockwise from the upper one and with a gap where that crosses.
+        public Sprite BridgeDeck; // lies under the upper channel
+
+        // The lower channel of a bridge, one step clockwise from the upper one. It disappears under the deck.
         public Sprite BridgeUnder;
         public Sprite BridgeUnderGlow;
 

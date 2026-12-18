@@ -19,6 +19,7 @@ namespace Game.Runtime.View
         [SerializeField] private SpriteRenderer m_Tile;
         [SerializeField] private SpriteRenderer m_Rim;
         [SerializeField] private Transform m_Rotor;
+        [SerializeField] private SpriteRenderer m_Deck;
         [SerializeField] private Channel m_First;
         [SerializeField] private Channel m_Second;
         [SerializeField] private SpriteRenderer m_Symbol;
@@ -97,6 +98,9 @@ namespace Game.Runtime.View
         {
             bool isBridge = cell.Kind == CellKind.Bridge;
             m_Second.Line.enabled = isBridge;
+            m_Deck.enabled = isBridge;
+            m_Deck.sprite = art.BridgeDeck;
+            m_Deck.color = m_Palette.Deck;
             if (!isBridge)
             {
                 SetSprites(m_First, art.Find(cell.Sides, out int steps));

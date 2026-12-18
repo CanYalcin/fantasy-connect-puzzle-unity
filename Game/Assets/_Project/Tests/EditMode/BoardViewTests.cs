@@ -134,9 +134,10 @@ namespace Game.Tests
                 Assert.That(Mathf.DeltaAngle(0, angle * 2), Is.Zero.Within(0.1), name);
             }
             Assert.That(under, Is.EqualTo(1), "one channel passes under the other");
+            Assert.That(Part(bridge, "Deck").enabled, Is.True);
             m_Game.Open(0);
             foreach (PieceView piece in View.GetComponentsInChildren<PieceView>())
-                Assert.That(Part(piece, "Second Line").enabled, Is.False, "a reused piece keeps no second line");
+                Assert.That(Part(piece, "Second Line").enabled || Part(piece, "Deck").enabled, Is.False, "a reused piece is no bridge any more");
         }
 
         [Test]
