@@ -72,11 +72,15 @@ namespace Game.Core
 
         public void ResetRotations() => Array.Clear(m_Rotations, 0, m_Rotations.Length);
 
+        private static bool IsStraight(byte sides) => sides == 0b001001 || sides == 0b010010 || sides == 0b100100;
+
         private static bool IsValid(Cell cell)
         {
             if ((cell.SecondSides != 0) != (cell.Kind == CellKind.Bridge) || (cell.Sides & cell.SecondSides) != 0)
                 return false;
             if ((cell.Sides == 0) != (cell.Kind == CellKind.Empty))
+                return false;
+            if (cell.Kind == CellKind.Bridge && (!IsStraight(cell.Sides) || !IsStraight(cell.SecondSides)))
                 return false;
             return cell.Type != EnergyType.None || (cell.Kind != CellKind.Rune && cell.Kind != CellKind.Source);
         }

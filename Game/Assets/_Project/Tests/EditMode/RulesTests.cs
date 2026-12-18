@@ -71,6 +71,7 @@ namespace Game.Tests
         [TestCase(CellKind.Channel, 9, 18, EnergyType.None, TestName = "Second channel without a bridge")]
         [TestCase(CellKind.Bridge, 9, 0, EnergyType.None, TestName = "Bridge without a second channel")]
         [TestCase(CellKind.Bridge, 9, 10, EnergyType.None, TestName = "Bridge whose channels share a side")]
+        [TestCase(CellKind.Bridge, 9, 6, EnergyType.None, TestName = "Bridge with a bent channel")]
         public void BoardRejectsBrokenCells(CellKind kind, int sides, int secondSides, EnergyType type)
         {
             var cell = new Cell { Kind = kind, Sides = (byte)sides, SecondSides = (byte)secondSides, Type = type };
