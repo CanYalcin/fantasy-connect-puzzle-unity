@@ -1,0 +1,2 @@
+# One line ending everywhere; Unity writes LF, and mixed endings show up as changes.
+* text=auto eol=lf
