@@ -6,7 +6,7 @@ This repository holds the **prototype** and the design work behind it. It is a p
 
 ## Status
 
-Game and technical design written; implementation plan next. No game code yet.
+The rules are implemented and tested. Next: the first playable levels on a phone.
 
 ## Documents
 
@@ -14,6 +14,7 @@ Game and technical design written; implementation plan next. No game code yet.
 - [`02-prototype-scope.md`](docs/02-prototype-scope.md): what the prototype contains, what it leaves out, and how its success is judged
 - [`03-game-design.md`](docs/03-game-design.md): rules, pieces, screen flow, feel, teaching, the level plan and how the game is produced
 - [`04-technical-design.md`](docs/04-technical-design.md): architecture, solver and generator, the measurements behind them, performance and testing
+- [`plans/`](docs/plans): how the work is cut into slices
 
 ## AI-assisted development
 
