@@ -170,7 +170,8 @@ namespace Game.Tests
         [Test]
         public void PiecesAreReusedCleanly()
         {
-            // 37 pieces on a 7 × 7 board, then 35 on a 5 × 7 one, while the win wave still runs
+            // from the largest board to a small one, while the win wave still runs
+            m_Game.Open(m_Game.LevelCount - 1);
             Solve();
             m_Game.Tick(0.3f);
             m_Game.Open(1);
@@ -187,8 +188,8 @@ namespace Game.Tests
                 Assert.That(piece.IsPowered, Is.EqualTo(m_Game.Session.Flow.TypeOf(cell, 0) != EnergyType.None));
                 m_Game.Tick(0.05f);
             }
-            Assert.That(shown, Is.EqualTo(35));
-            Assert.That(View.GetComponentsInChildren<PieceView>(false).Length, Is.EqualTo(35));
+            Assert.That(shown, Is.EqualTo(System.Array.FindAll(m_Game.Level.Cells, cell => cell.Kind != CellKind.Empty).Length));
+            Assert.That(View.GetComponentsInChildren<PieceView>(false).Length, Is.EqualTo(shown));
         }
 
         [Test]

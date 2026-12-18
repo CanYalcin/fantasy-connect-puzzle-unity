@@ -1,0 +1,403 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf502099c601c3745978319f96eb5f4c, type: 3}
+  m_Name: HighSun
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Levels.LevelDefinition
+  m_Columns: 7
+  m_Rows: 11
+  m_Cells:
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 2
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 34
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 32
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 2
+    Sides: 2
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 12
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 25
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 11
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 34
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 6
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 37
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 22
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 37
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 11
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 20
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 18
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 34
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 40
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 37
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 24
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 5
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 48
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 53
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 3
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 6
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 24
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 36
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 17
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 3
+    Sides: 18
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 9
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 2
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 48
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 46
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 17
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 3
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 25
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 5
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 20
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 36
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 50
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 11
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 25
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 37
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 12
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 20
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 44
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 11
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 20
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 24
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 8
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 2
+    Sides: 32
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 20
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  m_SolutionTaps: 0002010301000200030001000100010002020003010200030203010300030203020302030100010000020302000002030203030302020202020302000102020303030001010302030202000102y

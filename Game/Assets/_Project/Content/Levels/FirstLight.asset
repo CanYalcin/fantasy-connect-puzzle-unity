@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf502099c601c3745978319f96eb5f4c, type: 3}
+  m_Name: FirstLight
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.Levels.LevelDefinition
+  m_Columns: 3
+  m_Rows: 3
+  m_Cells:
+  - Kind: 2
+    Sides: 32
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 18
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 48
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 0
+    Sides: 0
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 3
+    Sides: 8
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  m_SolutionTaps: 030000020202000001y

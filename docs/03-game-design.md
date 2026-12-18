@@ -169,6 +169,31 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 - Hard levels may require a what-if: assume one direction, follow it, see if it breaks. One well-chosen assumption must be enough.
 - Difficulty labels are provisional; they are corrected by the solver's difficulty rating and playtests on a phone.
 
+**World 1 as built.** All from the generator, chosen by eye; tests keep the rules above. Taps are the fewest that solve the level.
+
+| Level | Name | Pieces | Hardest step | Near misses per piece | Taps | Fixed |
+|---|---|---|---|---|---|---|
+| 1 | FirstLight | 5 | Certain | 4.8 | 10 | – |
+| 2 | Branching | 10 | Partial | 6.2 | 9 | – |
+| 3 | Ripple | 18 | Partial | 5.9 | 27 | – |
+| 4 | Crossroads | 25 | Network | 7.1 | 46 | – |
+| 5 | Pinwheel (symmetric) | 19 | Certain | 4.9 | 31 | – |
+| 6 | Anchor | 30 | Network | 8.8 | 45 | 3 |
+| 7 | Thicket | 35 | Network | 7.5 | 66 | – |
+| 8 | Stall | 37 | What-if | 8.5 | 73 | – |
+| 9 | Mirror (symmetric) | 33 | Certain | 5.8 | 52 | – |
+| 10 | Lattice | 42 | What-if | 9.4 | 85 | – |
+| 11 | Whirl (symmetric) | 37 | Network | 10.1 | 53 | – |
+| 12 | Rampart | 48 | What-if | 9.1 | 72 | 4 |
+| 13 | Reflection (symmetric) | 45 | Certain | 6.1 | 69 | – |
+| 14 | Ivy | 54 | What-if | 8.7 | 95 | – |
+| 15 | Citadel | 63 | What-if | 12.1 | 100 | 5 |
+| 16 | Butterfly (symmetric) | 59 | Network | 9.3 | 93 | – |
+| 17 | Labyrinth | 70 | What-if | 15.2 | 110 | – |
+| 18 | HighSun (symmetric) | 73 | Network | 11.0 | 126 | – |
+
+On the smallest screen that matters (360 × 640 dp) the pieces of the largest board are 55 × 47 dp, close enough to the 48 dp that a touch target needs.
+
 ## 13. Settings and languages
 
 - Settings: music, sound effects, haptics (on/off each); language (English / Turkish, default from the device language).
