@@ -154,6 +154,31 @@ A throwaway script (not in the repository) generated random hex boards before th
 
 The tiers rated level 9 like level 3. Near misses were added because they set it apart. With one player and nine levels this is a lead, not a proof.
 
+**Second playtest** (the same player, world 1 on a phone; levels 1–3 are left out because their times come from a second round):
+
+| Level | Pieces | Hardest step | Near misses per piece | Time | Taps / fewest |
+|---|---|---|---|---|---|
+| 4 | 25 | Network | 7.1 | 0:55 | 1.6 |
+| 5, symmetric | 19 | Certain | 4.9 | 0:18 | 1.0 |
+| 6 | 30 | Network | 8.8 | 0:54 | 1.7 |
+| 7 | 35 | Network | 7.5 | 1:24 | 1.6 |
+| 8 | 37 | What-if | 8.5 | 2:07 | 2.3 |
+| 9, symmetric | 33 | Certain | 5.8 | 0:59 | 1.5 |
+| 10 | 42 | What-if | 9.4 | 2:12 | 2.0 |
+| 11, symmetric | 37 | Network | 10.1 | 2:44 | 3.2 |
+| 12 | 48 | What-if | 9.1 | 1:22 | 1.2 |
+| 13, symmetric | 45 | Certain | 6.1 | 2:30 | 2.7 |
+| 14 | 54 | What-if | 8.7 | 2:03 | 1.7 |
+| 15 | 63 | What-if | 12.1 | 2:29 | 1.8 |
+| 16, symmetric | 59 | Network | 9.3 | 1:15 | 1.2 |
+| 17 | 70 | What-if | 15.2 | 3:52 | 2.6 |
+| 18, symmetric | 73 | Network | 11.0 | 6:38 | 3.5 |
+
+- All levels were called very enjoyable, the finale most.
+- Time follows the number of pieces (rank correlation 0.74) and near misses per piece (0.67) much better than the hardest step (0.35).
+- Symmetry did not make levels quicker. Breather 13 took longer than the hard level 12. What makes a breather is a small board.
+- Still one player, so these are leads to check with the testers.
+
 Not measured yet: boards with bridges.
 
 ## 8. Performance
