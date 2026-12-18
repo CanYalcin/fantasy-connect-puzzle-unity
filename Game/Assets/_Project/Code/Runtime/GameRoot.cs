@@ -1,6 +1,9 @@
+using System.Collections.Generic;
 using Game.Core;
 using Game.Runtime.Input;
 using Game.Runtime.Levels;
+using Game.Runtime.Saving;
+using Game.Runtime.UI;
 using Game.Runtime.View;
 using TMPro;
 using UnityEngine;
@@ -22,8 +25,11 @@ namespace Game.Runtime
         [SerializeField] private TMP_Text m_LevelLabel;
         [SerializeField] private Button m_RestartButton;
         [SerializeField] private GameObject m_ContinueHint;
+        [SerializeField] private EndScreen m_End;
 
         private readonly Vector3[] m_Corners = new Vector3[4];
+        private ProgressStore m_Store;
+        private Progress m_Progress; // null while trying out drafts: nothing is saved then
         private Rect m_ShownArea;
 
         public int LevelIndex { get; private set; }
@@ -32,6 +38,7 @@ namespace Game.Runtime
         public LevelSession Session { get; private set; }
         public BoardView View => m_View;
         public TapHint Hint => m_Hint;
+        public EndScreen End => m_End;
         public Camera Camera => m_Camera;
 
         /// <summary>Off while something covers the board.</summary>
@@ -48,16 +55,75 @@ namespace Game.Runtime
             Application.targetFrameRate = k_FrameRate;
             m_Camera.backgroundColor = m_View.Palette.Background;
             m_RestartButton.onClick.AddListener(Restart);
+            m_End.PlayAgain.onClick.AddListener(PlayAgain);
             m_Taps.Tapped += TouchAt;
         }
 
         private void Start()
         {
-            if (Level == null)
-                Open(0);
+            if (Level == null) // the level window may have opened a draft already
+                Begin(new ProgressStore(Application.persistentDataPath));
+        }
+
+        /// <summary>Continues where the player stopped, and saves from now on.</summary>
+        public void Begin(ProgressStore store)
+        {
+            m_Store = store;
+            m_Progress = store.Load();
+            // An update may have put new levels before the place that was reached.
+            int unsolved = System.Array.FindIndex(m_Levels.Levels, level => !m_Progress.Results.Exists(result => result.Level == level.name));
+            int next = unsolved < 0 ? m_Progress.NextLevel : Mathf.Min(m_Progress.NextLevel, unsolved);
+            Open(Mathf.Min(next, LevelCount - 1));
+            if (next >= LevelCount)
+                ShowEnd();
+        }
+
+        private void ShowEnd() => m_End.Show(m_Levels.Levels, m_Progress == null ? new List<LevelResult>() : m_Progress.Results);
+
+        /// <summary>From the end screen back to the first level. The results stay until a level is solved again.</summary>
+        public void PlayAgain()
+        {
+            if (m_Progress != null)
+            {
+                m_Progress.GoTo(0);
+                m_Store.Save(m_Progress);
+            }
+            Open(0);
         }
 
         private void OnDestroy() => m_Taps.Tapped -= TouchAt;
+
+        // Android may end the app at any time after one of these.
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+                SaveLevel();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                SaveLevel();
+        }
+
+        private void OnApplicationQuit() => SaveLevel();
+
+        /// <summary>Saves how the pieces lie. A solved level is saved already.</summary>
+        public void SaveLevel()
+        {
+            if (m_Progress == null || Session == null || Session.IsSolved || m_End.IsShown)
+                return;
+            m_Progress.Store(Level.name, Level.Stamp, Session, LevelTime);
+            m_Store.Save(m_Progress);
+        }
+
+        /// <summary>Forgets everything and starts over; for the developer panel.</summary>
+        public void ResetProgress()
+        {
+            m_Store?.Delete();
+            m_Progress = m_Progress == null ? null : new Progress();
+            Open(0);
+        }
 
         private void Update()
         {
@@ -73,19 +139,32 @@ namespace Game.Runtime
                 LevelTime += deltaTime;
             m_View.Tick(deltaTime);
             m_Hint.Tick(deltaTime);
+            m_End.Tick(deltaTime);
             m_ContinueHint.SetActive(CanContinue);
         }
 
         public void Open(int index)
         {
             LevelIndex = index;
-            Open(m_Levels.Levels[index]);
+            Load(m_Levels.Levels[index]);
             m_LevelLabel.SetText("Level {0}", index + 1);
+            if (m_Progress == null || !m_Progress.Restore(Level.name, Level.Stamp, Session, out float seconds))
+                return;
+            LevelTime = seconds;
+            ShowBoard();
         }
 
-        /// <summary>Opens a level that need not be in the list, for trying out drafts. The place in the list stays.</summary>
+        /// <summary>Opens a level that need not be in the list, for trying out drafts. The place in the list stays, and nothing is saved from now on.</summary>
         public void Open(LevelDefinition level)
         {
+            SaveLevel();
+            m_Progress = null;
+            Load(level);
+        }
+
+        private void Load(LevelDefinition level)
+        {
+            m_End.Hide();
             Level = level;
             Session = new LevelSession(level.CreateBoard());
             LevelTime = 0;
@@ -103,8 +182,13 @@ namespace Game.Runtime
                 return;
             m_Hint.Hide();
             m_View.Refresh(cell);
-            if (result == TapResult.Solved)
-                m_View.PlayWin();
+            if (result != TapResult.Solved)
+                return;
+            m_View.PlayWin();
+            if (m_Progress == null)
+                return;
+            m_Progress.Solve(LevelIndex, Level.name, LevelTime, Session.Taps);
+            m_Store.Save(m_Progress);
         }
 
         public void Restart()
@@ -115,18 +199,22 @@ namespace Game.Runtime
             ShowBoard();
         }
 
-        /// <summary>Opens the next level after a win; the last one leads back to the first.</summary>
+        /// <summary>Opens the next level after a win, or the end screen after the last one.</summary>
         public void Continue()
         {
-            if (CanContinue)
-                Open((LevelIndex + 1) % LevelCount);
+            if (!CanContinue)
+                return;
+            if (LevelIndex + 1 < LevelCount)
+                Open(LevelIndex + 1);
+            else
+                ShowEnd();
         }
 
         /// <summary>A finger touched the screen here, in pixels.</summary>
         public void TouchAt(Vector2 screenPoint)
         {
             Vector2 world = m_Camera.ScreenToWorldPoint(screenPoint);
-            if (!AcceptsTouches || world.y > m_ShownArea.yMax) // the top bar has its own buttons
+            if (!AcceptsTouches || m_End.IsShown || world.y > m_ShownArea.yMax) // the top bar has its own buttons
                 return;
             if (Session.IsSolved)
                 Continue();
