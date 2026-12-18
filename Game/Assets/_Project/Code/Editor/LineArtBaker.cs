@@ -28,6 +28,9 @@ namespace Game.Editor
         private const float k_DeckShadow = 0.16f;
         private const float k_MoonRadius = 0.52f;
 
+        // Lengths of the spikes, from one end of the fan to the other; uneven, so that it looks wild
+        private static readonly float[] s_BurstTips = { 0.5f, 0.85f, 0.6f, 1.05f, 0.75f, 1.2f, 0.7f, 0.95f, 0.55f, 0.8f, 0.45f };
+        private static readonly float[] s_CoreTips = { 0.55f, 0.4f, 0.62f, 0.36f, 0.5f, 0.42f, 0.6f, 0.38f, 0.52f };
         private static readonly Vector2[] s_BridgeUnder = { SideMiddle(1), SideMiddle(4) };
 
         // Pixels added around the outline Unity cuts from the alpha; without them it trims tips and glow.
@@ -52,7 +55,8 @@ namespace Game.Editor
             art.SunSource = Draw("SunSource", p => Fill(StarDistance(p, 8, 0.56f, 0.32f)));
             art.MoonSource = Draw("MoonSource", p => Fill(p.magnitude - k_MoonRadius));
             art.MoonShade = Draw("MoonShade", p => Fill(Mathf.Max(p.magnitude - k_MoonRadius + 0.05f, (p - new Vector2(0.22f, 0.1f)).magnitude - 0.42f)));
-            art.Spark = Draw("Spark", p => Fill(StarDistance(p, 5, 0.5f, 0.11f)));
+            art.SparkBurst = Draw("SparkBurst", p => Fill(Mathf.Max(BurstDistance(p, s_BurstTips, Mathf.PI, 0.36f), -p.x - 0.05f)));
+            art.SparkCore = Draw("SparkCore", p => Mathf.Max(Fill(BurstDistance(p, s_CoreTips, 2 * Mathf.PI, 0.26f)), Mathf.Exp(-p.sqrMagnitude / 0.09f)));
             art.BridgeDeck = Draw("BridgeDeck", p => Fill(Mathf.Max(Mathf.Abs(p.x) - k_DeckWidth, Mathf.Abs(p.y) - k_DeckLength)));
             art.BridgeUnder = Draw("BridgeUnder", p => Fill(Mathf.Max(PathDistance(p, s_BridgeUnder) - k_LineWidth, k_DeckWidth - Mathf.Abs(p.x))) * Mathf.Lerp(0.35f, 1, OutOfShadow(p)));
             art.BridgeUnderGlow = Draw("BridgeUnderGlow", p => Glow(PathDistance(p, s_BridgeUnder)) * OutOfShadow(p));
@@ -110,6 +114,16 @@ namespace Game.Editor
 
         // 0 at the edge of the deck, 1 where its shadow ends
         private static float OutOfShadow(Vector2 p) => Mathf.Clamp01((Mathf.Abs(p.x) - k_DeckWidth) / k_DeckShadow);
+
+        // Spikes in a fan around +x. Straight edges between tips and notches, measured along the ray.
+        private static float BurstDistance(Vector2 p, float[] tips, float fan, float notch)
+        {
+            float place = Mathf.Clamp01(Mathf.Atan2(p.y, p.x) / fan + 0.5f) * tips.Length;
+            int spike = Mathf.Min((int)place, tips.Length - 1);
+            float fromTip = Mathf.Abs(place - spike - 0.5f) * 2;
+            float edge = 1 / Mathf.Lerp(1 / tips[spike], 1 / notch, fromTip);
+            return (p.magnitude - edge) * 0.5f;
+        }
 
         private static float PathDistance(Vector2 p, Vector2[] path)
         {

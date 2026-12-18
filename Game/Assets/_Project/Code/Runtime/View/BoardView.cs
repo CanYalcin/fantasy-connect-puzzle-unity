@@ -11,21 +11,19 @@ namespace Game.Runtime.View
         private const float k_WinWaveTime = 0.8f;
         private const float k_WinTime = 1.2f;
 
-        private const float k_SparksPerSecond = 14;
 
         [SerializeField] private PieceView m_PiecePrefab;
-        [SerializeField] private SpriteRenderer m_SparkPrefab;
+        [SerializeField] private SparkView m_SparkPrefab;
         [SerializeField] private LineArt m_Art;
         [SerializeField] private Palette m_Palette;
 
         private readonly List<PieceView> m_Pool = new List<PieceView>();
-        private readonly List<SpriteRenderer> m_Sparks = new List<SpriteRenderer>();
+        private readonly List<SparkView> m_Sparks = new List<SparkView>();
         private PieceView[] m_Pieces;
         private LevelSession m_Session;
         private HexLayout m_Layout;
         private Vector2 m_Centre;
         private float m_WinClock = k_WinTime;
-        private float m_SparkClock;
 
         public Palette Palette => m_Palette;
 
@@ -35,7 +33,7 @@ namespace Game.Runtime.View
         /// <summary>One for each place where the two energies meet.</summary>
         public int SparkCount { get; private set; }
 
-        public Vector3 SparkAt(int index) => m_Sparks[index].transform.position;
+        public SparkView SparkAt(int index) => m_Sparks[index];
 
         public bool IsWinPlaying => m_WinClock < k_WinTime;
 
@@ -110,46 +108,56 @@ namespace Game.Runtime.View
                 {
                     if (m_Pieces[cell] == null)
                         continue;
-                    Vector3 centre = m_Pieces[cell].transform.position;
                     if (m_Session.Flow.IsTied(cell, 0) || m_Session.Flow.IsTied(cell, 1))
-                        AddSpark(centre);
+                        AddSparkOn(cell);
                     for (int side = 0; side < Hex.Sides / 2; side++) // the other half belongs to the neighbours
                     {
                         if (m_Session.Flow.SparksAt(cell, side))
-                            AddSpark((centre + m_Pieces[m_Session.Board.Neighbour(cell, side)].transform.position) / 2);
+                            AddSparkBetween(cell, side);
                     }
                 }
             }
             for (int i = SparkCount; i < shown; i++)
-                m_Sparks[i].enabled = false;
-            TickSparks(0);
+                m_Sparks[i].Hide();
         }
 
-        private void AddSpark(Vector3 position)
+        private void AddSparkBetween(int cell, int side)
+        {
+            Vector3 from = m_Pieces[cell].transform.position;
+            Vector3 to = m_Pieces[m_Session.Board.Neighbour(cell, side)].transform.position;
+            bool isSun = m_Session.Flow.TypeOf(cell, m_Session.Board.ChannelAt(cell, side)) == EnergyType.Sun;
+            NextSpark().Show((from + to) / 2, isSun ? from - to : to - from, isSun ? to - from : from - to, m_Layout.Side);
+        }
+
+        private void AddSparkOn(int cell)
+        {
+            Vector3 centre = m_Pieces[cell].transform.position;
+            Vector3 sun = Vector3.zero;
+            Vector3 moon = Vector3.zero;
+            for (int side = 0; side < Hex.Sides; side++)
+            {
+                int next = m_Session.Board.Neighbour(cell, side);
+                int channel = next < 0 || m_Session.Board.ChannelAt(cell, side) < 0 ? -1 : m_Session.Board.ChannelAt(next, Hex.Opposite(side));
+                if (channel < 0)
+                    continue;
+                EnergyType type = m_Session.Flow.TypeOf(next, channel);
+                if (type == EnergyType.Sun)
+                    sun = m_Pieces[next].transform.position - centre;
+                else if (type == EnergyType.Moon)
+                    moon = m_Pieces[next].transform.position - centre;
+            }
+            NextSpark().Show(centre, sun, moon, m_Layout.Side);
+        }
+
+        private SparkView NextSpark()
         {
             if (SparkCount == m_Sparks.Count)
             {
-                m_Sparks.Add(Instantiate(m_SparkPrefab, transform));
-                m_Sparks[SparkCount].sprite = m_Art.Spark;
-                m_Sparks[SparkCount].color = m_Palette.Spark;
+                SparkView spark = Instantiate(m_SparkPrefab, transform);
+                spark.Dress(m_Art, m_Palette);
+                m_Sparks.Add(spark);
             }
-            m_Sparks[SparkCount].enabled = true;
-            m_Sparks[SparkCount++].transform.position = position;
-        }
-
-        /// <summary>They jump to a new angle and size several times a second.</summary>
-        private void TickSparks(float deltaTime)
-        {
-            m_SparkClock += deltaTime;
-            int jump = Mathf.FloorToInt(m_SparkClock * k_SparksPerSecond);
-            for (int i = 0; i < SparkCount; i++)
-            {
-                float angle = (jump * 137 + i * 71) % 360;
-                float size = m_Layout.Side * (0.6f + 0.4f * Mathf.Abs(Mathf.Sin(jump * 2.4f + i)));
-                Transform spark = m_Sparks[i].transform;
-                spark.localRotation = Quaternion.Euler(0, 0, angle);
-                spark.localScale = new Vector3(size, size, 1);
-            }
+            return m_Sparks[SparkCount++];
         }
 
         /// <summary>A wave from the source across the whole board.</summary>
@@ -167,7 +175,8 @@ namespace Game.Runtime.View
         {
             if (IsWinPlaying)
                 m_WinClock += deltaTime;
-            TickSparks(deltaTime);
+            for (int i = 0; i < SparkCount; i++)
+                m_Sparks[i].Tick(deltaTime);
             foreach (PieceView piece in m_Pieces)
             {
                 if (piece != null)
