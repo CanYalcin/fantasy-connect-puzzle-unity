@@ -102,7 +102,7 @@ Each piece keeps its set of possible orientations. Deductions shrink these sets 
 5. Discard boards with several solutions or above the limits, and sort the rest by difficulty.
 6. List the candidates in the editor window for curation.
 
-Bridges come with world 2: a branch may pass straight through an existing straight piece, which turns it into a bridge.
+A branch may pass straight through an existing straight piece, which turns it into a bridge. With two energies, the smaller network grows first until it has caught up, and neither ends with less than a third of the channels. With two arms, each arm gets its own energy, and the cell in the middle stays empty.
 
 **Level window** (`Tools/Levels`): finds levels of a wanted difficulty, shows the rating, edits cells, plays any level with one click and keeps the playing order. It works on a draft: a level changes only when it is saved, and one outside the limits cannot be saved. Changes to the playing order apply at once and can be undone.
 
@@ -179,7 +179,26 @@ The tiers rated level 9 like level 3. Near misses were added because they set it
 - Symmetry did not make levels quicker. Breather 13 took longer than the hard level 12. What makes a breather is a small board.
 - Still one player, so these are leads to check with the testers.
 
-Not measured yet: boards with bridges.
+**Two energies and bridges** (800 to 10,000 generated boards per row; the hardest step is given as a share of the unique boards):
+
+| Board | Energies | Bridges | Unique | Certain | Partial | Network | What-if |
+|---|---|---|---|---|---|---|---|
+| 7 × 7 | 1 | 0 | 79% | 17% | 57% | 11% | 15% |
+| 7 × 7 | 1 | 4 | 85% | 32% | 56% | 5% | 7% |
+| 7 × 7 | 2 | 0 | 79% | 19% | 55% | 18% | 8% |
+| 7 × 7 | 2 | 2 | 82% | 25% | 57% | 13% | 5% |
+| 7 × 7 | 2 | 4 | 85% | 35% | 53% | 10% | 2% |
+| 7 × 11 | 1 | 0 | 72% | 9% | 56% | 15% | 21% |
+| 7 × 11 | 1 | 4 | 78% | 11% | 65% | 10% | 14% |
+| 7 × 11 | 2 | 0 | 72% | 6% | 54% | 22% | 18% |
+| 7 × 11 | 2 | 2 | 72% | 9% | 61% | 19% | 11% |
+| 7 × 11 | 2 | 4 | 76% | 12% | 63% | 17% | 8% |
+
+- **Bridges make boards easier to reason about.** A bridge has only three orientations and four open sides, so it settles its neighbours. Near misses drop as well: on 5 × 7 boards the median of all unique boards falls from 7.9 per piece to 5.5 with four bridges. How much harder a bridge is to see is for players to say.
+- **A second energy moves difficulty** from what-ifs to the whole network: the two networks must not join.
+- **Many bridges are rare.** With two energies, 71% of the seeds give a 5 × 7 board without bridges, 28% with two and 3% with four. On 7 × 11 it is 64%, 61% and 38%.
+- **Most bridges cross their own network.** With two energies and two bridges, a separate review counted 16% on 7 × 11 and 25% on 7 × 7 that carry both.
+- **For the levels:** one or two bridges each, so that they add variety without giving the solution away. The hardest levels of world 2 are those with few or no bridges. A second energy alone does not make a board harder: what-ifs become rarer.
 
 ## 8. Performance
 
@@ -192,6 +211,10 @@ Profiling starts with the first playable build:
 3. **Heat:** one 20-minute session. If the phone warms up, the frame rate is lowered while nothing moves, since players think for long stretches.
 
 When something is slow: look up known causes and read the profiler first, then experiment. Results are recorded in this document.
+
+### Results: both energies, 2026-12-18
+
+Same phone and build type, 62 seconds at eight taps per second on a full 7 × 11 board with two energies and four bridges: 59.99 frames per second, no late frames, 3.2 ms per frame on the main thread, and no steady heap growth.
 
 ### Results: first playable, 2026-12-18
 
@@ -228,4 +251,4 @@ Redmi Note 8 Pro, Android 11, portrait, Dev build, a board of 37 pieces, eight t
 |---|---|
 | Unity 6.7 is new; users report import hangs | The first two slices ran without a problem, so the project stays on it |
 | Difficulty numbers come from one player | Compare with 3–5 testers, adjust the limits |
-| Bridge levels may behave differently | Measure when world 2 starts, before its levels are made |
+| Bridge levels may behave differently | Measured: they are easier, see section 7. One or two bridges per level |
