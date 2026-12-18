@@ -131,7 +131,7 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 
 ## 11. Teaching (no text)
 
-- **Level 1:** a tap-hint animation over one piece; it disappears after the first tap.
+- **Level 1:** a tap-hint animation, first over the source until it faces the right way (it can be turned like any piece), then over the dark piece it leads to, until energy flows in and changes its colour. The rest is up to the player.
 - **Fixed pieces:** discovered by tapping (shake and lock sound).
 - **Two energies, short circuit, bridge:** each is taught by a level that can only be solved by understanding that rule.
 
