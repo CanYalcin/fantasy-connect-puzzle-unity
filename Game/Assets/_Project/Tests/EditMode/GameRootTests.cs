@@ -224,6 +224,53 @@ namespace Game.Tests
             }
         }
 
+        private static LevelDefinition ColumnLevel(params Cell[] cells)
+        {
+            var level = ScriptableObject.CreateInstance<LevelDefinition>();
+            level.Set(1, cells.Length, cells, new byte[cells.Length]);
+            return level;
+        }
+
+        [Test]
+        public void FixedPieceShakesAndStays()
+        {
+            Cell locked = Boards.Pipe(9);
+            locked.Fixed = true;
+            LevelDefinition level = ColumnLevel(Boards.Sun(1), locked, Boards.SunRune(1));
+            m_Game.Open(level);
+            PieceView piece = View.PieceAt(1);
+            Assert.That(piece.IsFixed, Is.True);
+            Assert.That(View.PieceAt(0).IsFixed, Is.False);
+            float angle = piece.TargetAngle;
+            for (int i = 0; i < 10; i++)
+            {
+                m_Game.Tap(1);
+                m_Game.Tick(0.03f);
+            }
+            Assert.That(piece.transform.localEulerAngles.z, Is.Not.Zero, "it shakes");
+            m_Game.Tick(1);
+            Assert.That(piece.transform.localRotation, Is.EqualTo(Quaternion.identity));
+            Assert.That(piece.TargetAngle, Is.EqualTo(angle));
+            Assert.That(m_Game.Session.Taps, Is.Zero);
+            Object.DestroyImmediate(level);
+        }
+
+        [Test]
+        public void HintShowsTheFirstTapOnly()
+        {
+            TapHint hint = m_Game.Hint;
+            Assert.That(hint.IsShown, Is.True);
+            int cell = View.CellAt(hint.transform.position);
+            Assert.That(m_Game.Level.SolutionTaps[cell], Is.Positive, "the piece has to be turned");
+            Assert.That(m_Game.Session.Board[cell].Kind, Is.Not.EqualTo(CellKind.Source), "the ring would hide in its star");
+            m_Game.Tap(cell);
+            Assert.That(hint.IsShown, Is.False);
+            m_Game.Restart();
+            Assert.That(hint.IsShown, Is.True);
+            m_Game.Open(1);
+            Assert.That(hint.IsShown, Is.False, "only on the first level");
+        }
+
         [Test]
         public void OpensALevelThatIsNotInTheList()
         {

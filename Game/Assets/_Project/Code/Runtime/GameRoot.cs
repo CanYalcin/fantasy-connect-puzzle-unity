@@ -15,6 +15,7 @@ namespace Game.Runtime
 
         [SerializeField] private LevelList m_Levels;
         [SerializeField] private BoardView m_View;
+        [SerializeField] private TapHint m_Hint;
         [SerializeField] private TapReader m_Taps;
         [SerializeField] private Camera m_Camera;
         [SerializeField] private RectTransform m_BoardArea;
@@ -30,6 +31,7 @@ namespace Game.Runtime
         public LevelDefinition Level { get; private set; }
         public LevelSession Session { get; private set; }
         public BoardView View => m_View;
+        public TapHint Hint => m_Hint;
         public Camera Camera => m_Camera;
 
         /// <summary>Off while something covers the board.</summary>
@@ -70,6 +72,7 @@ namespace Game.Runtime
             if (!Session.IsSolved)
                 LevelTime += deltaTime;
             m_View.Tick(deltaTime);
+            m_Hint.Tick(deltaTime);
             m_ContinueHint.SetActive(CanContinue);
         }
 
@@ -94,8 +97,11 @@ namespace Game.Runtime
         public void Tap(int cell)
         {
             TapResult result = Session.Tap(cell);
+            if (result == TapResult.Locked)
+                m_View.Shake(cell);
             if (result != TapResult.Rotated && result != TapResult.Solved)
                 return;
+            m_Hint.Hide();
             m_View.Refresh(cell);
             if (result == TapResult.Solved)
                 m_View.PlayWin();
@@ -132,6 +138,28 @@ namespace Game.Runtime
         {
             m_ShownArea = BoardArea();
             m_View.Show(Session, m_ShownArea);
+            ShowHint();
+        }
+
+        /// <summary>On the first level, until the first tap: over the piece nearest to the source that has to turn.</summary>
+        private void ShowHint()
+        {
+            m_Hint.Hide();
+            if (Level != m_Levels.Levels[0] || Session.Taps > 0)
+                return;
+            Vector2 source = m_View.PieceAt(System.Array.FindIndex(Level.Cells, cell => cell.Kind == CellKind.Source)).transform.position;
+            float nearest = float.MaxValue;
+            for (int cell = 0; cell < Session.Board.Count; cell++)
+            {
+                if (Level.SolutionTaps[cell] == 0 || Session.Board[cell].Kind == CellKind.Source)
+                    continue;
+                Vector2 position = m_View.PieceAt(cell).transform.position;
+                float distance = (position - source).sqrMagnitude;
+                if (distance >= nearest)
+                    continue;
+                nearest = distance;
+                m_Hint.Show(position, m_View.Side);
+            }
         }
 
         private Rect BoardArea()

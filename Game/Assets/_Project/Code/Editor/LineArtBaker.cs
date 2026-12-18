@@ -20,6 +20,8 @@ namespace Game.Editor
         private const float k_GlowWidth = 0.19f;
         private const float k_GlowStrength = 0.55f;
         private const float k_TileGap = 0.03f;
+        private const float k_RimInset = 0.09f;
+        private const float k_RimWidth = 0.035f;
 
         // Pixels added around the outline Unity cuts from the alpha; without them it trims tips and glow.
         private const uint k_OutlineMargin = 32;
@@ -35,6 +37,8 @@ namespace Game.Editor
                 AssetDatabase.CreateAsset(art, k_Asset);
             }
             art.Tile = Draw("Tile", p => Fill(HexDistance(p) + k_TileGap));
+            art.Rim = Draw("Rim", p => Fill(Mathf.Abs(HexDistance(p) + k_RimInset) - k_RimWidth));
+            art.HintRing = Draw("HintRing", p => Fill(Mathf.Abs(p.magnitude - 0.6f) - k_RimWidth));
             art.Rune = Draw("Rune", p => Fill(p.magnitude - 0.38f));
             art.RuneMark = Draw("RuneMark", p => Fill(SunDistance(p)));
             art.Source = Draw("Source", p => Fill(StarDistance(p)));

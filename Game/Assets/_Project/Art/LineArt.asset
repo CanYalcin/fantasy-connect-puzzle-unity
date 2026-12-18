@@ -35,6 +35,8 @@ MonoBehaviour:
     Line: {fileID: 21300000, guid: 99b8ae7371a51f74dbcfc00901279ed1, type: 3}
     Glow: {fileID: 21300000, guid: d8747392c297b8f4588c512a03fc7499, type: 3}
   Tile: {fileID: 21300000, guid: dd5a707927453cc4393f80fb75945f6f, type: 3}
+  Rim: {fileID: 21300000, guid: b0acb1c76eac0ef489e0b8c2f06988d6, type: 3}
+  HintRing: {fileID: 21300000, guid: 6d1641abfafb635459461421a43a9535, type: 3}
   Rune: {fileID: 21300000, guid: c93984bc1b221564e947dc0343cf88e6, type: 3}
   RuneMark: {fileID: 21300000, guid: 3f6b7ad6ecbd02d42b87e1beaf4614f4, type: 3}
   Source: {fileID: 21300000, guid: 183ba22fe8203554795a93094edd7f24, type: 3}

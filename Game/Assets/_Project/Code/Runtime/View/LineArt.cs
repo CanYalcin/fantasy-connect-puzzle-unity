@@ -17,6 +17,8 @@ namespace Game.Runtime.View
 
         public Shape[] Shapes;
         public Sprite Tile;
+        public Sprite Rim;
+        public Sprite HintRing;
         public Sprite Rune;
         public Sprite RuneMark;
         public Sprite Source;

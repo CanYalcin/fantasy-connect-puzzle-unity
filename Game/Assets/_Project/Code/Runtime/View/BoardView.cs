@@ -24,6 +24,9 @@ namespace Game.Runtime.View
 
         public Palette Palette => m_Palette;
 
+        /// <summary>Side length of a hex in world units.</summary>
+        public float Side => m_Layout.Side;
+
         public bool IsWinPlaying => m_WinClock < k_WinTime;
 
         /// <summary>The piece in a cell, or null in an empty one.</summary>
@@ -56,6 +59,8 @@ namespace Game.Runtime.View
         }
 
         public int CellAt(Vector2 world) => m_Layout.CellAt(world.x - m_Centre.x, world.y - m_Centre.y);
+
+        public void Shake(int cell) => m_Pieces[cell].Shake();
 
         /// <summary>Turns the tapped piece and lets new energy arrive in order of distance.</summary>
         public void Refresh(int tappedCell)
