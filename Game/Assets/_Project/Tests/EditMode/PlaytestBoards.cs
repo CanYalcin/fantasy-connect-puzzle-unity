@@ -5,7 +5,7 @@ namespace Game.Tests
 {
     /// <summary>
     /// The nine boards of the first playtest with the results of the script that made them. That script shares
-    /// no code with the solver, so equal numbers check both.
+    /// no code with the solver, so equal numbers check both. Only the what-if steps come from the solver itself.
     /// </summary>
     internal static class PlaytestBoards
     {
@@ -52,7 +52,7 @@ namespace Game.Tests
             new Entry
             {
                 Name = "Level 2", Columns = 5, Rows = 7, Source = 5,
-                NetworkSteps = 0, WhatIfSteps = 2, NearMisses = 190,
+                NetworkSteps = 0, WhatIfSteps = 1, NearMisses = 190,
                 Sides = new byte[]
                 {
                     4, 32, 33, 8, 33, 6, 16,
@@ -65,7 +65,7 @@ namespace Game.Tests
             new Entry
             {
                 Name = "Level 3", Columns = 5, Rows = 7, Source = 5,
-                NetworkSteps = 0, WhatIfSteps = 2, NearMisses = 380,
+                NetworkSteps = 0, WhatIfSteps = 1, NearMisses = 380,
                 Sides = new byte[]
                 {
                     1, 48, 1, 16, 32, 5, 3,
@@ -92,7 +92,7 @@ namespace Game.Tests
             new Entry
             {
                 Name = "Level 5", Columns = 6, Rows = 8, Source = 26,
-                NetworkSteps = 0, WhatIfSteps = 3, NearMisses = 336,
+                NetworkSteps = 0, WhatIfSteps = 1, NearMisses = 336,
                 Sides = new byte[]
                 {
                     8, 33, 1, 24, 12, 8, 33, 1,

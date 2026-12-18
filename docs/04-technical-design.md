@@ -82,9 +82,16 @@ Each piece keeps its set of possible orientations. Deductions shrink these sets 
 
 - **Uniqueness:** after deduction, search the remaining orientations and stop at the second solution.
 - **Difficulty** is reported as two numbers:
-  1. The highest tier needed and how often it was needed.
-  2. **Near misses per piece:** arrangements in which only two connection ends do not fit. They look almost solved but need a large part undone. Counted exactly with a column-by-column dynamic program.
-- **Limits for shipped levels:** at most 3 what-if steps, none of them nested, and at most 16 near misses per piece. Both limits are calibrated with testers.
+  1. The highest tier needed, with the number of whole-network steps (before the first what-if) and the number of what-ifs for a player who always picks the most useful one.
+  2. **Near misses per piece:** arrangements in which only two connection ends do not fit. They look almost solved but need a large part undone. Counted exactly with a dynamic program that places the pieces one by one along the shorter side of the board.
+- **Limits for shipped levels:** one well-chosen what-if must be enough, and at most 16 near misses per piece. Both limits are calibrated with testers. A test holds every shipped level to them.
+- **Why count the best what-if?** A first version counted what-ifs in the order of the cells, and turning a board by 180° could change the result from 1 to 5. The best choice depends only on the puzzle. It also fits the playtest: one what-if is enough for all levels the player enjoyed, and only level 9 needs two.
+- **Boards that are no trees** are named as such and not rated. The game would accept some of them, with a loop in them.
+
+**How the solver was checked:**
+- Against full enumeration judged by the game's own rules: 14,577 random boards of 9 to 16 cells, with one to three sources, bridges, empty cells and wrongly fixed pieces. A separate review repeated this with its own program on 37,900 boards.
+- Against the throwaway script of section 7, which shares no code with it: 393 boards up to 7 × 11 and the nine playtest levels gave the same uniqueness, tier and whole-network steps. Near misses were compared up to 5 × 7 and on the nine levels.
+- **Speed:** a full report takes about 3 ms for 5 × 7 and 75 ms for 7 × 11, in the editor.
 
 ## 6. Generator
 

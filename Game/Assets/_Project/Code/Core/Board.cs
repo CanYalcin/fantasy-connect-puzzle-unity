@@ -82,7 +82,7 @@ namespace Game.Core
                 return false;
             if (cell.Kind == CellKind.Bridge && (!IsStraight(cell.Sides) || !IsStraight(cell.SecondSides)))
                 return false;
-            return cell.Type != EnergyType.None || (cell.Kind != CellKind.Rune && cell.Kind != CellKind.Source);
+            return (cell.Type != EnergyType.None) == (cell.Kind == CellKind.Rune || cell.Kind == CellKind.Source);
         }
     }
 }
