@@ -1,4 +1,5 @@
 using Game.Core;
+using Game.LevelTools;
 using Game.Runtime.Levels;
 using NUnit.Framework;
 using UnityEditor;
@@ -36,6 +37,17 @@ namespace Game.Tests
                         last = session.Tap(cell);
                 }
                 Assert.That(last, Is.EqualTo(TapResult.Solved), level.name);
+            }
+        }
+
+        [Test]
+        public void EveryLevelKeepsTheLimits()
+        {
+            foreach (LevelDefinition level in m_Levels)
+            {
+                SolveReport report = Solver.Solve(level.CreateBoard());
+                Assert.That(LevelLimits.Check(report), Is.Null, level.name);
+                Assert.That(report.Taps, Is.EqualTo(level.SolutionTaps), $"{level.name}: the stored taps are not the shortest solution");
             }
         }
 

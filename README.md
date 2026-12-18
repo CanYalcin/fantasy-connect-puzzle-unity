@@ -6,7 +6,7 @@ This repository holds the **prototype** and the design work behind it. It is a p
 
 ## Status
 
-Six levels are playable on a phone. Next: the solver that checks and rates levels.
+Six levels are playable on a phone, and a solver checks and rates them. Next: the level generator.
 
 ## Documents
 

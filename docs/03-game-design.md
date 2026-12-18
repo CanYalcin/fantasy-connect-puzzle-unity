@@ -166,7 +166,7 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 - At most 1 easy level in a row.
 - Boards grow from small to the 7 × 11 maximum.
 - About a third of the levels have a rotationally symmetric solution, including every breather. Players who notice can copy part of the solution, so most of the hardest levels stay asymmetric.
-- Hard levels may require a what-if: assume one direction, follow it, see if it breaks. At most 3 per level.
+- Hard levels may require a what-if: assume one direction, follow it, see if it breaks. One well-chosen assumption must be enough.
 - Difficulty labels are provisional; they are corrected by the solver's difficulty rating and playtests on a phone.
 
 ## 13. Settings and languages
