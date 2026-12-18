@@ -117,8 +117,10 @@ namespace Game.Tests
         }
 
         [Test]
-        public void TouchesAndFramesAllocateNothing()
+        public void TouchesAndFramesAllocateNothing([Values] bool isLargeBoard)
         {
+            if (isLargeBoard)
+                m_Game.Open(m_Game.LevelCount - 1); // the first one has the hint instead
             Vector2 point = ScreenPointOf(FirstCell(CellKind.Source)); // turning the source changes the most energy
             m_Game.TouchAt(point);
             m_Game.Tick(0.016f);
@@ -170,7 +172,8 @@ namespace Game.Tests
         [Test]
         public void PiecesAreReusedCleanly()
         {
-            // 37 pieces on a 7 × 7 board, then 35 on a 5 × 7 one, while the win wave still runs
+            // from the largest board to a small one, while the win wave still runs
+            m_Game.Open(m_Game.LevelCount - 1);
             Solve();
             m_Game.Tick(0.3f);
             m_Game.Open(1);
@@ -187,8 +190,8 @@ namespace Game.Tests
                 Assert.That(piece.IsPowered, Is.EqualTo(m_Game.Session.Flow.TypeOf(cell, 0) != EnergyType.None));
                 m_Game.Tick(0.05f);
             }
-            Assert.That(shown, Is.EqualTo(35));
-            Assert.That(View.GetComponentsInChildren<PieceView>(false).Length, Is.EqualTo(35));
+            Assert.That(shown, Is.EqualTo(System.Array.FindAll(m_Game.Level.Cells, cell => cell.Kind != CellKind.Empty).Length));
+            Assert.That(View.GetComponentsInChildren<PieceView>(false).Length, Is.EqualTo(shown));
         }
 
         [Test]
@@ -265,19 +268,64 @@ namespace Game.Tests
         }
 
         [Test]
-        public void HintShowsTheFirstTapOnly()
+        public void HintShowsTheSourceThenTheFirstDarkPiece()
         {
-            TapHint hint = m_Game.Hint;
-            Assert.That(hint.IsShown, Is.True);
-            int cell = View.CellAt(hint.transform.position);
-            Assert.That(m_Game.Level.SolutionTaps[cell], Is.Positive, "the piece has to be turned");
-            Assert.That(m_Game.Session.Board[cell].Kind, Is.Not.EqualTo(CellKind.Source), "the ring would hide in its star");
-            m_Game.Tap(cell);
-            Assert.That(hint.IsShown, Is.False);
+            m_Game.Begin(NewStore());
+            int source = FirstCell(CellKind.Source);
+            Assert.That(HintedCell(), Is.EqualTo(source), "it can be turned like any piece");
+            for (int tap = 0; tap < m_Game.Level.SolutionTaps[source]; tap++)
+                m_Game.Tap(source);
+
+            int dark = HintedCell();
+            Assert.That(dark, Is.Not.EqualTo(source));
+            int taps = m_Game.Level.SolutionTaps[dark];
+            Assert.That(taps, Is.GreaterThan(1), "shows that a piece may need more than one tap");
+            for (int tap = 0; tap < taps; tap++)
+            {
+                Assert.That(HintedCell(), Is.EqualTo(dark));
+                Assert.That(View.PieceAt(dark).IsPowered, Is.False, "energy must flow in with the last tap");
+                m_Game.Tap(dark);
+                m_Game.SaveLevel();
+                m_Game.Begin(new ProgressStore(m_Folder));
+            }
+            Assert.That(View.PieceAt(dark).IsPowered, Is.True);
+            Assert.That(m_Game.Hint.IsShown, Is.False, "the rest is up to the player");
+
             m_Game.Restart();
-            Assert.That(hint.IsShown, Is.True);
+            Assert.That(HintedCell(), Is.EqualTo(source));
+            Solve();
+            Assert.That(m_Game.Hint.IsShown, Is.False);
             m_Game.Open(1);
-            Assert.That(hint.IsShown, Is.False, "only on the first level");
+            Assert.That(m_Game.Hint.IsShown, Is.False, "only on the first level");
+        }
+
+        [Test]
+        public void HintWaitsForTheRightTurn()
+        {
+            int source = FirstCell(CellKind.Source);
+            for (int tap = 0; tap <= m_Game.Level.SolutionTaps[source]; tap++)
+                m_Game.Tap(source);
+            Assert.That(HintedCell(), Is.EqualTo(source), "one tap too many");
+            m_Game.Tap(FirstCell(CellKind.Rune));
+            Assert.That(HintedCell(), Is.EqualTo(source), "another piece");
+        }
+
+        [Test]
+        public void OnlyTheRightTurnLightsSomethingInLevel1()
+        {
+            int source = FirstCell(CellKind.Source);
+            for (int tap = 0; tap < Hex.Sides; tap++)
+            {
+                for (int cell = 0; cell < m_Game.Session.Board.Count; cell++)
+                    Assert.That(cell != source && m_Game.Session.Flow.TypeOf(cell, 0) != EnergyType.None, Is.False, $"cell {cell} is lit after {tap} taps on the source");
+                m_Game.Tap(source);
+            }
+        }
+
+        private int HintedCell()
+        {
+            Assert.That(m_Game.Hint.IsShown, Is.True);
+            return View.CellAt(m_Game.Hint.transform.position);
         }
 
         [Test]

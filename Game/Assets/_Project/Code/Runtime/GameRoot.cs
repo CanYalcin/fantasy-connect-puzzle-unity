@@ -180,7 +180,7 @@ namespace Game.Runtime
                 m_View.Shake(cell);
             if (result != TapResult.Rotated && result != TapResult.Solved)
                 return;
-            m_Hint.Hide();
+            ShowHint();
             m_View.Refresh(cell);
             if (result != TapResult.Solved)
                 return;
@@ -229,26 +229,38 @@ namespace Game.Runtime
             ShowHint();
         }
 
-        /// <summary>On the first level, until the first tap: over the piece nearest to the source that has to turn.</summary>
         private void ShowHint()
         {
-            m_Hint.Hide();
-            if (Level != m_Levels.Levels[0] || Session.Taps > 0)
-                return;
-            Vector2 source = m_View.PieceAt(System.Array.FindIndex(Level.Cells, cell => cell.Kind == CellKind.Source)).transform.position;
-            float nearest = float.MaxValue;
-            for (int cell = 0; cell < Session.Board.Count; cell++)
-            {
-                if (Level.SolutionTaps[cell] == 0 || Session.Board[cell].Kind == CellKind.Source)
-                    continue;
-                Vector2 position = m_View.PieceAt(cell).transform.position;
-                float distance = (position - source).sqrMagnitude;
-                if (distance >= nearest)
-                    continue;
-                nearest = distance;
-                m_Hint.Show(position, m_View.Side);
-            }
+            int cell = HintedCell();
+            if (cell < 0)
+                m_Hint.Hide();
+            else
+                m_Hint.Show(m_View.PieceAt(cell).transform.position, m_View.Side);
         }
+
+        /// <summary>
+        /// On the first level: the source until it lies right, because it can be turned too, then the piece it leads
+        /// to, where the energy flows in. Otherwise −1.
+        /// </summary>
+        private int HintedCell()
+        {
+            if (Level != m_Levels.Levels[0] || Session.IsSolved)
+                return -1;
+            int source = System.Array.FindIndex(Level.Cells, cell => cell.Kind == CellKind.Source);
+            if (!IsRight(source))
+                return source;
+            for (int side = 0; side < Hex.Sides; side++)
+            {
+                if ((Session.Board.SidesOf(source, 0) >> side & 1) == 0)
+                    continue;
+                int next = Session.Board.Neighbour(source, side);
+                if (!IsRight(next))
+                    return next;
+            }
+            return -1;
+        }
+
+        private bool IsRight(int cell) => Session.Board.SidesOf(cell, 0) == Hex.Rotate(Level.Cells[cell].Sides, Level.SolutionTaps[cell]);
 
         private Rect BoardArea()
         {

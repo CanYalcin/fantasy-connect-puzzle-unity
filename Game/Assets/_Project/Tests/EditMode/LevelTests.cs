@@ -1,3 +1,4 @@
+using System.Linq;
 using Game.Core;
 using Game.LevelTools;
 using Game.Runtime.Levels;
@@ -22,7 +23,7 @@ namespace Game.Tests
             Assert.That(list, Is.Not.Null, "Levels.asset is missing");
             m_Levels = list.Levels;
             Assert.That(m_Levels, Is.Not.Empty);
-            Assert.That(m_Levels, Is.Unique);
+            Assert.That(m_Levels.Select(level => level.name), Is.Unique, "results are stored by name");
         }
 
         [Test]
@@ -101,5 +102,72 @@ namespace Game.Tests
                 Assert.That(level.Rows, Is.InRange(1, 11), level.name);
             }
         }
+
+        private const int k_World1 = 18;
+
+        [Test]
+        public void World1AlternatesBetweenHardAndEasy()
+        {
+            Assert.That(m_Levels.Length, Is.GreaterThanOrEqualTo(k_World1));
+            bool wasEasy = false;
+            for (int i = 0; i < k_World1; i++)
+            {
+                bool isEasy = Solver.Solve(m_Levels[i].CreateBoard()).HardestTier == Tier.CertainNeighbour;
+                Assert.That(isEasy && wasEasy, Is.False, $"{m_Levels[i].name} is the second easy level in a row");
+                if (i > 0)
+                    Assert.That(isEasy, Is.EqualTo(i == 4 || i == 8 || i == 12), $"{m_Levels[i].name}: breathers are levels 5, 9 and 13");
+                Assert.That(!isEasy || i == 0 || IsSymmetric(m_Levels[i]), m_Levels[i].name + " is a breather without symmetry");
+                wasEasy = isEasy;
+            }
+            Assert.That(m_Levels.Take(k_World1).Count(IsSymmetric), Is.InRange(5, 7), "about a third");
+        }
+
+        [Test]
+        public void World1Grows()
+        {
+            int largest = 0;
+            for (int i = 0; i < k_World1; i++)
+            {
+                int pieces = m_Levels[i].Cells.Count(cell => cell.Kind != CellKind.Empty);
+                bool isBreather = i == 4 || i == 8 || i == 12;
+                Assert.That(pieces, Is.GreaterThan(largest * (isBreather ? 0.7 : 0.85)), m_Levels[i].name);
+                largest = Mathf.Max(largest, pieces);
+            }
+        }
+
+        [Test]
+        public void FixedPiecesAppearInLevel6()
+        {
+            Assert.That(System.Array.FindIndex(m_Levels, level => level.Cells.Any(cell => cell.Fixed)), Is.EqualTo(5));
+        }
+
+        [Test]
+        public void NoPieceNeedsMoreThanThreeTaps()
+        {
+            foreach (LevelDefinition level in m_Levels)
+                Assert.That(level.SolutionTaps, Is.All.LessThanOrEqualTo(3), level.name);
+        }
+
+        /// <summary>Whether the solution looks the same after turning it around its source by a half or a third.</summary>
+        private static bool IsSymmetric(LevelDefinition level)
+        {
+            int source = System.Array.FindIndex(level.Cells, cell => cell.Kind == CellKind.Source);
+            return IsSameAfter(level, source, 3) || IsSameAfter(level, source, 2);
+        }
+
+        private static bool IsSameAfter(LevelDefinition level, int centre, int steps)
+        {
+            for (int cell = 0; cell < level.Cells.Length; cell++)
+            {
+                if (level.Cells[cell].Kind == CellKind.Empty)
+                    continue;
+                int copy = HexRotation.Turn(cell, centre, steps, level.Columns, level.Rows);
+                if (copy < 0 || SolvedSides(level, copy) != Hex.Rotate(SolvedSides(level, cell), steps))
+                    return false;
+            }
+            return true;
+        }
+
+        private static byte SolvedSides(LevelDefinition level, int cell) => Hex.Rotate(level.Cells[cell].Sides, level.SolutionTaps[cell]);
     }
 }
