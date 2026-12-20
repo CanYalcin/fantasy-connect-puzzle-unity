@@ -67,7 +67,7 @@ The state is always ahead of the animation, never waiting for it. Screens are pa
 
 **Drawing.** An editor script bakes every sprite from distance functions: the stone tile with its relief, and for each piece shape a line and its glow. The sprites are white or grey and get their colour from a palette, so all pieces share one material and one atlas page and batch together. Each kind of stone is one palette asset, and the level list says which levels use it.
 
-**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level, settings. If the id no longer matches the level, only the rotations are dropped. The game continues at the first level without a result, so a level added by an update is not skipped, even after "Play again".
+**Save.** One JSON file: next level, rotations of the level in progress with that level's id, time and taps per level. The settings are a second file of the same kind. If the id no longer matches the level, only the rotations are dropped. The game continues at the first level without a result, so a level added by an update is not skipped, even after "Play again".
 
 ## 5. Solver
 

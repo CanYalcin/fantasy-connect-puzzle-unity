@@ -80,16 +80,21 @@ Players never need a "no loops" rule. Levels are cut from trees, and the pieces 
 
 ```
 First launch ──► Level 1 (no menu)
-Main menu: [Play] [Settings]
-  Play ──► current level ──► win ──► tap anywhere ──► next level
-  After level 30 ──► "End of prototype" screen ──► main menu
-Level screen top bar: [Back] [Level N] [Restart]
+Menu: the next level, dimmed ──► tap anywhere ──► level ──► win ──► tap anywhere ──► next level
+After level 30 ──► results
+Level screen:  [Restart]  N  [Settings]
+                     board
+                     [Menu]
+Settings: sound, music, vibration, language
 ```
 
-- **Play** opens the first unsolved level. Progression is strictly linear: level N+1 unlocks when level N is solved. World 2 starts after level 18.
-- **End of prototype** shows the time and taps for each level, so testers can share a screenshot.
-- **Back** returns to the main menu. The level keeps its current rotations.
-- **Restart** returns the level to its starting rotations.
+- **The menu** shows the level that comes next behind the title. Progression is strictly linear: level N+1 unlocks when level N is solved. World 2 starts after level 18.
+- **Settings** is at the top right on every screen and turns into a cross while its window is open. A control never changes its place.
+- **Menu** is at the bottom in the middle, the easiest place to reach: pressing it by accident costs nothing, because the level waits as it was. The level shrinks back behind the title, the way in reversed.
+- **Restart** returns the level to its starting rotations. It is at the top left, away from the fingers, because it is rarely needed and throws work away. It asks nothing. An offer to undo it was tried and dropped: in this place nobody presses it by accident.
+- **Android's back button** goes one step back: out of the settings, from the level to the menu, out of the game.
+- **Time stands still** in the menu and in the settings.
+- **Results** show the time and taps for each level, so testers can share a screenshot.
 - **Win:** the board lights up, a short celebration plays (under 2 s), then a tap anywhere continues, so the player can look at the solved board.
 
 ## 7. Save
@@ -123,7 +128,7 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 - **Soft light, no hard cartoon shapes:** energy glows, and where the two energies meet, soft light from both sides runs into a white core with spreading rings.
 - **Never colour alone:** sun and moon runes and sources carry different symbols, so the two types are distinguishable without colour.
 - **Readability before decoration:** source, target and connection must be recognisable at a glance.
-- **Font:** Aileron (CC0).
+- **Fonts:** Cinzel (SIL Open Font License) in capitals for titles and buttons, Aileron (CC0) for tables.
 
 ## 10. Audio
 

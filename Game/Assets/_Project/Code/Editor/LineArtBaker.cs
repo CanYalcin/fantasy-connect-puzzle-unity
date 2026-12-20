@@ -28,6 +28,8 @@ namespace Game.Editor
         private const float k_DeckShadow = 0.16f;
         private const float k_MoonRadius = 0.52f;
         private const float k_Bevel = 0.07f;
+        private const int k_IconSize = 144;
+        private const float k_IconLine = 0.055f;
         private const float k_BevelLight = 0.15f;
 
         // Its own texture, outside the atlas
@@ -69,6 +71,7 @@ namespace Game.Editor
             art.BridgeDeck = Draw("BridgeDeck", p => Fill(Mathf.Max(Mathf.Abs(p.x) - k_DeckWidth, Mathf.Abs(p.y) - k_DeckLength)));
             art.BridgeUnder = Draw("BridgeUnder", p => Fill(Mathf.Max(PathDistance(p, s_BridgeUnder) - k_LineWidth, k_DeckWidth - Mathf.Abs(p.x))) * Mathf.Lerp(0.35f, 1, OutOfShadow(p)));
             art.BridgeUnderGlow = Draw("BridgeUnderGlow", p => Glow(PathDistance(p, s_BridgeUnder)) * OutOfShadow(p));
+            BakeIcons();
             art.Shapes = new LineArt.Shape[PieceShapes.All.Length];
             for (int i = 0; i < art.Shapes.Length; i++)
             {
@@ -83,6 +86,62 @@ namespace Game.Editor
             }
             EditorUtility.SetDirty(art);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Buttons, drawn with one thin line each, and the plate behind the settings.</summary>
+        private static void BakeIcons()
+        {
+            Icon("Settings", p => Mathf.Min(Slider(p - new Vector2(0, 0.3f), 0.25f), Slider(p + new Vector2(0, 0.3f), -0.25f)));
+            Icon("Close", p => Mathf.Min(Stroke(p, -0.45f, -0.45f, 0.45f, 0.45f), Stroke(p, -0.45f, 0.45f, 0.45f, -0.45f)));
+            Icon("Restart", p => Mathf.Min(Arc(p, 0.58f, 100, 395), Mathf.Min(Stroke(p, -0.1f, 0.571f, 0.16f, 0.8f), Stroke(p, -0.1f, 0.571f, 0.16f, 0.34f))));
+            Icon("Home", p => Mathf.Min(
+                Mathf.Min(Stroke(p, -0.66f, 0.02f, 0, 0.62f), Stroke(p, 0.66f, 0.02f, 0, 0.62f)),
+                Mathf.Min(Mathf.Min(Stroke(p, -0.44f, 0.2f, -0.44f, -0.56f), Stroke(p, 0.44f, 0.2f, 0.44f, -0.56f)), Stroke(p, -0.44f, -0.56f, 0.44f, -0.56f))));
+            Icon("Sound", p => Mathf.Min(Speaker(p), Mathf.Min(Arc(p - new Vector2(0.05f, 0), 0.36f, -45, 45), Arc(p - new Vector2(0.05f, 0), 0.64f, -45, 45))));
+            Icon("Music", p => Mathf.Min(
+                Mathf.Min(Mathf.Abs((p - new Vector2(-0.4f, -0.48f)).magnitude - 0.18f), Mathf.Abs((p - new Vector2(0.36f, -0.34f)).magnitude - 0.18f)),
+                Mathf.Min(Stroke(p, -0.22f, -0.48f, -0.22f, 0.46f), Mathf.Min(Stroke(p, -0.22f, 0.46f, 0.54f, 0.62f), Stroke(p, 0.54f, 0.62f, 0.54f, -0.34f)))));
+            Icon("Vibration", p => Mathf.Min(Mathf.Abs(Box(p, 0.28f, 0.56f, 0.1f)), Mathf.Min(Stroke(p, -0.58f, -0.26f, -0.58f, 0.26f), Stroke(p, 0.58f, -0.26f, 0.58f, 0.26f))));
+            Icon("Strike", p => Stroke(p, -0.62f, -0.62f, 0.62f, 0.62f));
+            Icon("Circle", p => Mathf.Abs(p.magnitude - 0.9f));
+            Draw($"{k_Folder}/Plate.png", 96, 96, 1, p => Grey(Box(p, 0.9f, 0.9f, 0.4f) > -0.06f ? 1 : 0.6f) + new Color(0, 0, 0, Mathf.Clamp01(0.5f - 48 * Box(p, 0.95f, 0.95f, 0.42f))), 44);
+        }
+
+        // Distances to the middle of the line
+        private static void Icon(string name, Func<Vector2, float> distance) =>
+            Draw($"{k_Folder}/Icon{name}.png", k_IconSize, k_IconSize, 1, p => new Color(1, 1, 1, Mathf.Clamp01(0.5f - (distance(p) - k_IconLine) * k_IconSize / 2)));
+
+        private static float Stroke(Vector2 p, float fromX, float fromY, float toX, float toY) => SegmentDistance(p, new Vector2(fromX, fromY), new Vector2(toX, toY));
+
+        private static float Slider(Vector2 p, float knob)
+        {
+            float circle = Mathf.Abs((p - new Vector2(knob, 0)).magnitude - 0.17f);
+            float line = Mathf.Abs(p.x - knob) < 0.17f ? float.MaxValue : Stroke(p, -0.7f, 0, 0.7f, 0);
+            return Mathf.Min(circle, line);
+        }
+
+        private static float Speaker(Vector2 p)
+        {
+            Vector2[] outline = { new Vector2(-0.68f, 0.2f), new Vector2(-0.42f, 0.2f), new Vector2(-0.08f, 0.5f), new Vector2(-0.08f, -0.5f), new Vector2(-0.42f, -0.2f), new Vector2(-0.68f, -0.2f) };
+            float nearest = float.MaxValue;
+            for (int i = 0; i < outline.Length; i++)
+                nearest = Mathf.Min(nearest, SegmentDistance(p, outline[i], outline[(i + 1) % outline.Length]));
+            return nearest;
+        }
+
+        /// <summary>From one angle to the other, in degrees against the clock.</summary>
+        private static float Arc(Vector2 p, float radius, float from, float to)
+        {
+            float angle = Mathf.Repeat(Mathf.Atan2(p.y, p.x) * Mathf.Rad2Deg - from, 360);
+            return angle <= to - from ? Mathf.Abs(p.magnitude - radius) : Mathf.Min((p - Point(radius, from)).magnitude, (p - Point(radius, to)).magnitude);
+        }
+
+        private static Vector2 Point(float radius, float degrees) => new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad)) * radius;
+
+        private static float Box(Vector2 p, float halfWidth, float halfHeight, float corner)
+        {
+            var past = new Vector2(Mathf.Abs(p.x) - halfWidth + corner, Mathf.Abs(p.y) - halfHeight + corner);
+            return Vector2.Max(past, Vector2.zero).magnitude + Mathf.Min(Mathf.Max(past.x, past.y), 0) - corner;
         }
 
         private static float Fill(float distance) => Mathf.Clamp01(0.5f - distance * k_Size / (2 * k_Reach));
@@ -206,7 +265,7 @@ namespace Game.Editor
         private static Sprite Draw(string name, Func<Vector2, Color> colour) => Draw($"{k_Folder}/{name}.png", k_Size, k_Size, k_Reach, colour);
 
         /// <summary>The sprite reaches this far up and down from its middle.</summary>
-        private static Sprite Draw(string path, int width, int height, float reach, Func<Vector2, Color> colour)
+        private static Sprite Draw(string path, int width, int height, float reach, Func<Vector2, Color> colour, float border = 0)
         {
             var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
             var pixels = new Color32[width * height];
@@ -225,6 +284,8 @@ namespace Game.Editor
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
             settings.spriteExtrude = k_OutlineMargin;
+            settings.spriteBorder = Vector4.one * border;
+            settings.spriteMeshType = border > 0 ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);

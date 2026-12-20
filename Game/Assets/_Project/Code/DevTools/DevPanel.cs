@@ -1,6 +1,7 @@
 using Game.Core;
 using Game.Runtime;
 using Game.Runtime.Input;
+using Game.Runtime.UI;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Profiling;
@@ -59,7 +60,8 @@ namespace Game.DevTools
         {
             Rect safe = Screen.safeArea;
             var point = new Vector2(screenPoint.x - safe.xMin, safe.yMax - screenPoint.y) / DpScale;
-            if (point.x < k_CornerDp && point.y < k_CornerDp)
+            float fromMiddle = Mathf.Abs(point.x - safe.width / DpScale / 2); // the level number; both corners have buttons
+            if (fromMiddle < k_CornerDp / 2 && point.y < k_CornerDp)
             {
                 enabled = !enabled;
                 m_Game.AcceptsTouches = !enabled;
@@ -171,6 +173,9 @@ namespace Game.DevTools
                 if (m_TapClock < k_Interval)
                     return;
                 m_TapClock -= k_Interval;
+                var shell = GetComponent<Shell>();
+                if (shell.IsMenuShown)
+                    shell.Play(); // measure the level, not the menu over it
                 var game = GetComponent<GameRoot>();
                 int cell;
                 do
