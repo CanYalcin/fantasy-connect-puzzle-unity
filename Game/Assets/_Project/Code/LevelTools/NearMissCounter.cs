@@ -116,7 +116,7 @@ namespace Game.LevelTools
         }
 
         /// <summary>Walks along the shorter dimension, which keeps the number of facing sides small.</summary>
-        private static int[] Order(SolverBoard board)
+        internal static int[] Order(SolverBoard board)
         {
             var order = new int[board.Count];
             for (int i = 0; i < order.Length; i++)

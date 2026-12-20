@@ -15,40 +15,40 @@ MonoBehaviour:
   m_Columns: 3
   m_Rows: 4
   m_Cells:
-  - Kind: 3
+  - Kind: 2
     Sides: 4
     SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 1
-    Sides: 34
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 1
-    SecondSides: 0
     Type: 1
-    Fixed: 0
-  - Kind: 1
-    Sides: 17
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 2
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 1
-    Sides: 12
-    SecondSides: 0
-    Type: 0
     Fixed: 0
   - Kind: 0
     Sides: 0
     SecondSides: 0
     Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 48
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 3
+    Sides: 1
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 1
+    Sides: 20
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 3
+    Sides: 8
+    SecondSides: 0
+    Type: 1
     Fixed: 0
   - Kind: 1
     Sides: 20
@@ -60,19 +60,19 @@ MonoBehaviour:
     SecondSides: 0
     Type: 0
     Fixed: 0
-  - Kind: 3
-    Sides: 2
+  - Kind: 2
+    Sides: 4
     SecondSides: 0
-    Type: 1
+    Type: 2
     Fixed: 0
   - Kind: 1
-    Sides: 36
+    Sides: 18
     SecondSides: 0
     Type: 0
     Fixed: 0
   - Kind: 1
-    Sides: 40
+    Sides: 10
     SecondSides: 0
     Type: 0
     Fixed: 0
-  m_SolutionTaps: 010103020203000300020101y
+  m_SolutionTaps: 000003020103020300010203y

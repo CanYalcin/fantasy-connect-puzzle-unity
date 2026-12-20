@@ -84,7 +84,7 @@ Each piece keeps its set of possible orientations. Deductions shrink these sets 
 - **Difficulty** is reported as two numbers:
   1. The highest tier needed, with the number of whole-network steps (before the first what-if) and the number of what-ifs for a player who always picks the most useful one.
   2. **Near misses per piece:** arrangements in which only two connection ends do not fit. They look almost solved but need a large part undone. Counted exactly with a dynamic program that places the pieces one by one along the shorter side of the board.
-- **Limits for shipped levels:** one well-chosen what-if must be enough, and at most 16 near misses per piece. Both limits are calibrated with testers. A test holds every shipped level to them.
+- **Limits for shipped levels:** one well-chosen what-if must be enough, at most 16 near misses per piece, and no way to light all runes with pieces left over. The first two limits are calibrated with testers. A test holds every shipped level to them.
 - **Why count the best what-if?** A first version counted what-ifs in the order of the cells, and turning a board by 180° could change the result from 1 to 5. The best choice depends only on the puzzle. It also fits the playtest: one what-if is enough for all levels the player enjoyed, and only level 9 needs two.
 - **Boards that are no trees** are named as such and not rated. The game would accept some of them, with a loop in them.
 
@@ -187,6 +187,24 @@ The tiers rated level 9 like level 3. Near misses were added because they set it
 
 - The two that took the most attempts, 22 and 28, need a what-if and have no bridge. That fits the measurement below. The small levels 19, 23 and 26 took the fewest.
 - Level 30 was replaced after this test, because the two energies could never meet in it.
+
+**First test with other players** (world 1, four people; the first version of its levels):
+
+| Player | Finished | Time | Taps / fewest | Would go on |
+|---|---|---|---|---|
+| A, plays such games regularly | yes | 33 min | 2.3 | yes |
+| B, likes puzzles, rarely on a phone | yes | 45 min | 2.9 | yes |
+| C, rarely plays puzzles | yes | 59 min | 2.5 | yes |
+| D, plays shooters only, not the audience | stopped at level 8 | – | – | no |
+
+- **All runes lit, but not solved.** Player B could light every rune with two pieces left over and found that the most annoying part of the game. The open sides of a level are just enough for one tree per source, so this can only happen when every piece left over has two sides and the rest fits together without them. That can be checked exactly, and takes about 1 ms. It was possible in 8 of 30 levels and is possible in 22–35% of generated ones. Those levels were replaced, and the limits now rule such levels out.
+- **Level 3** cost player A 5.9 times the fewest taps, and D got stuck there. It is smaller now.
+- **Level 6**, the first with fixed pieces, cost A, B and C 4 to 5.6 times the fewest taps, more than any other level. It also allowed the case above. It is easier now.
+- **Levels 16 and 17** bored player B after a large level 15. Level 16 is a smaller board now.
+- **Level 18** was the hardest for A and C and was still called fun by B.
+- **One colour** for a whole world was the only thing that bored player A. This belongs to the visual work.
+- Across A, B and C the median time follows near misses per piece (rank correlation 0.84) and the number of pieces (0.81) best, then the hardest step (0.72).
+- An undo button or turning the other way was suggested once. Not planned: six taps bring a piece back.
 
 **Two energies and bridges** (800 to 10,000 generated boards per row; the hardest step is given as a share of the unique boards):
 

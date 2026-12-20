@@ -164,7 +164,8 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 **Rules:**
 - Each mechanic is introduced in at most 2 levels.
 - At most 1 easy level in a row.
-- Boards grow from small to the 7 × 11 maximum.
+- Boards grow from small to the 7 × 11 maximum. Level 16 is a pause between two large ones.
+- When every rune is lit and nothing sparks, the level is solved. No level lets a player light all of them with pieces left over.
 - About a third of the levels have a rotationally symmetric solution, including every breather. Players who notice can copy part of the solution, so most of the hardest levels stay asymmetric.
 - Hard levels may require a what-if: assume one direction, follow it, see if it breaks. One well-chosen assumption must be enough.
 - World 2: one or two bridges in a level, because they make boards easier. *Crossing* needs a bridge that carries both energies.
@@ -177,20 +178,20 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 |---|---|---|---|---|---|---|
 | 1 | FirstLight | 5 | Certain | 4.8 | 10 | – |
 | 2 | Branching | 10 | Partial | 6.2 | 9 | – |
-| 3 | Ripple | 18 | Partial | 5.9 | 27 | – |
+| 3 | Ripple | 15 | Partial | 4.7 | 26 | – |
 | 4 | Crossroads | 25 | Network | 7.1 | 46 | – |
-| 5 | Pinwheel (symmetric) | 19 | Certain | 4.9 | 31 | – |
-| 6 | Anchor | 30 | Network | 8.8 | 45 | 3 |
-| 7 | Thicket | 35 | Network | 7.5 | 66 | – |
+| 5 | Pinwheel (symmetric) | 19 | Certain | 3.9 | 27 | – |
+| 6 | Anchor | 30 | Partial | 5.0 | 31 | 3 |
+| 7 | Thicket | 35 | Network | 6.9 | 55 | – |
 | 8 | Stall | 37 | What-if | 8.5 | 73 | – |
 | 9 | Mirror (symmetric) | 33 | Certain | 5.8 | 52 | – |
 | 10 | Lattice | 42 | What-if | 9.4 | 85 | – |
-| 11 | Whirl (symmetric) | 37 | Network | 10.1 | 53 | – |
+| 11 | Whirl (symmetric) | 37 | Network | 8.0 | 70 | – |
 | 12 | Rampart | 48 | What-if | 9.1 | 72 | 4 |
 | 13 | Reflection (symmetric) | 45 | Certain | 6.1 | 69 | – |
 | 14 | Ivy | 54 | What-if | 8.7 | 95 | – |
-| 15 | Citadel | 63 | What-if | 12.1 | 100 | 5 |
-| 16 | Butterfly (symmetric) | 59 | Network | 9.3 | 93 | – |
+| 15 | Citadel | 63 | What-if | 9.3 | 88 | 5 |
+| 16 | Butterfly (symmetric) | 37 | Network | 6.2 | 61 | – |
 | 17 | Labyrinth | 70 | What-if | 15.2 | 110 | – |
 | 18 | HighSun (symmetric) | 73 | Network | 11.0 | 126 | – |
 
@@ -198,7 +199,7 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 
 | Level | Name | Pieces | Hardest step | Near misses per piece | Taps | Fixed | Bridges |
 |---|---|---|---|---|---|---|---|
-| 19 | TwinDawn | 10 | Certain | 7.4 | 19 | – | – |
+| 19 | TwinDawn | 10 | Certain | 5.6 | 20 | – | – |
 | 20 | ShortCircuit | 20 | Network | 7.7 | 29 | – | – |
 | 21 | Eclipse | 30 | Network | 7.6 | 52 | – | – |
 | 22 | Tides | 42 | What-if | 7.3 | 62 | – | – |
@@ -206,8 +207,8 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 | 24 | Overpass | 36 | Network | 6.4 | 57 | – | 2 |
 | 25 | Undertow | 42 | What-if | 7.8 | 62 | – | 1 |
 | 26 | Orbit (symmetric) | 22 | Certain | 6.7 | 43 | – | – |
-| 27 | Causeway | 48 | What-if | 10.2 | 76 | 3 | 1 |
-| 28 | Nocturne | 63 | What-if | 13.6 | 102 | – | – |
+| 27 | Causeway | 48 | What-if | 7.8 | 70 | 3 | 1 |
+| 28 | Nocturne | 63 | What-if | 13.5 | 106 | – | – |
 | 29 | Viaduct | 42 | Network | 8.2 | 53 | 3 | 2 |
 | 30 | Equinox (symmetric) | 72 | Network | 8.2 | 129 | – | 2 |
 

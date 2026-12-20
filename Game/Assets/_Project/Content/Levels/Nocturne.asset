@@ -16,59 +16,44 @@ MonoBehaviour:
   m_Rows: 9
   m_Cells:
   - Kind: 2
-    Sides: 1
+    Sides: 4
     SecondSides: 0
     Type: 2
     Fixed: 0
   - Kind: 1
-    Sides: 48
+    Sides: 3
     SecondSides: 0
     Type: 0
     Fixed: 0
-  - Kind: 2
-    Sides: 2
+  - Kind: 3
+    Sides: 3
     SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 1
-    Sides: 37
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 5
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 2
-    SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 1
-    Sides: 6
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 1
-    SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 2
-    Sides: 1
-    SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 1
-    Sides: 50
-    SecondSides: 0
-    Type: 0
+    Type: 2
     Fixed: 0
   - Kind: 2
     Sides: 2
     SecondSides: 0
     Type: 2
+    Fixed: 0
+  - Kind: 1
+    Sides: 24
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
     Fixed: 0
   - Kind: 2
     Sides: 4
@@ -76,7 +61,7 @@ MonoBehaviour:
     Type: 1
     Fixed: 0
   - Kind: 1
-    Sides: 5
+    Sides: 24
     SecondSides: 0
     Type: 0
     Fixed: 0
@@ -86,12 +71,102 @@ MonoBehaviour:
     Type: 0
     Fixed: 0
   - Kind: 1
-    Sides: 25
+    Sides: 43
     SecondSides: 0
     Type: 0
     Fixed: 0
   - Kind: 1
-    Sides: 46
+    Sides: 23
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 25
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 1
+    Sides: 37
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 8
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 53
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 33
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 22
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 16
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 25
     SecondSides: 0
     Type: 0
     Fixed: 0
@@ -101,17 +176,87 @@ MonoBehaviour:
     Type: 0
     Fixed: 0
   - Kind: 2
-    Sides: 16
+    Sides: 4
     SecondSides: 0
     Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 58
+    SecondSides: 0
+    Type: 0
     Fixed: 0
   - Kind: 2
     Sides: 2
     SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 24
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 10
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 17
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 5
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 2
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
+  - Kind: 1
+    Sides: 20
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 42
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 9
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 36
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 25
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 2
+    Sides: 1
+    SecondSides: 0
     Type: 2
     Fixed: 0
   - Kind: 1
-    Sides: 44
+    Sides: 12
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 17
     SecondSides: 0
     Type: 0
     Fixed: 0
@@ -121,27 +266,17 @@ MonoBehaviour:
     Type: 0
     Fixed: 0
   - Kind: 1
-    Sides: 6
+    Sides: 33
     SecondSides: 0
     Type: 0
     Fixed: 0
   - Kind: 2
-    Sides: 16
+    Sides: 8
     SecondSides: 0
     Type: 1
-    Fixed: 0
-  - Kind: 1
-    Sides: 48
-    SecondSides: 0
-    Type: 0
     Fixed: 0
   - Kind: 3
-    Sides: 11
-    SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 2
-    Sides: 4
+    Sides: 29
     SecondSides: 0
     Type: 1
     Fixed: 0
@@ -150,8 +285,28 @@ MonoBehaviour:
     SecondSides: 0
     Type: 1
     Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 2
+    Fixed: 0
+  - Kind: 2
+    Sides: 4
+    SecondSides: 0
+    Type: 1
+    Fixed: 0
   - Kind: 1
-    Sides: 33
+    Sides: 36
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 40
+    SecondSides: 0
+    Type: 0
+    Fixed: 0
+  - Kind: 1
+    Sides: 3
     SecondSides: 0
     Type: 0
     Fixed: 0
@@ -161,173 +316,18 @@ MonoBehaviour:
     Type: 0
     Fixed: 0
   - Kind: 1
-    Sides: 24
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 8
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 1
-    Sides: 48
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 34
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 36
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 21
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 32
-    SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 2
-    Sides: 2
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 1
-    Sides: 11
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 44
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 37
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 23
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 40
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 32
-    SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 1
-    Sides: 23
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 24
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 33
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
     Sides: 40
     SecondSides: 0
     Type: 0
     Fixed: 0
   - Kind: 1
-    Sides: 37
+    Sides: 22
     SecondSides: 0
     Type: 0
     Fixed: 0
   - Kind: 2
-    Sides: 2
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 1
-    Sides: 24
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 4
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 2
-    Sides: 8
+    Sides: 16
     SecondSides: 0
     Type: 1
     Fixed: 0
-  - Kind: 1
-    Sides: 6
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 33
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 8
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 3
-    Sides: 24
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 2
-    Sides: 2
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 1
-    Sides: 40
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 36
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 1
-    Sides: 36
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  - Kind: 2
-    Sides: 32
-    SecondSides: 0
-    Type: 2
-    Fixed: 0
-  - Kind: 2
-    Sides: 1
-    SecondSides: 0
-    Type: 1
-    Fixed: 0
-  - Kind: 1
-    Sides: 10
-    SecondSides: 0
-    Type: 0
-    Fixed: 0
-  m_SolutionTaps: 030202010001000101030102010301020202030002020200010002020103000203000101030201010203000303020202020203010201010103000101010303y
+  m_SolutionTaps: 000101020300020100010202020002010300020201010301030100030103030001030203010300030201010202010303030302020103020101010302000202y
