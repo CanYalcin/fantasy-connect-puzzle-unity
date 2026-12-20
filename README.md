@@ -6,13 +6,15 @@ This repository holds the **prototype** and the design work behind it. It is a p
 
 <img src="docs/media/play.gif" width="270" alt="Two levels being solved by rotating hexagonal stone pieces until every rune is lit">
 
+**Play it on Android:** [download the APK](../../releases) (Android 8 or newer)
+
 ## Status
 
 The prototype is feature-complete and currently undergoing playtesting. It contains 30 curated levels across two worlds, with a menu, settings, English and Turkish localization, sound and music. World 1 introduces single-source routing; World 2 adds a second energy source, short circuits and bridges. The look of the stone changes every few levels:
 
 ![Six solved levels, each in a different stone](docs/media/stones.png)
 
-Built with Unity 6.7, C# and URP 2D. Tested on a Redmi Note 8 Pro.
+Built with Unity 6.7, C# and URP 2D. Tested on a Redmi Note 8 Pro and a Redmi Note 12 Pro.
 
 ## How the levels were made
 
@@ -37,6 +39,7 @@ The details and all measurements are in the [technical design](docs/04-technical
 - `Game.Core` holds the rules and `Game.LevelTools` the solver and generator. Both compile without any reference to Unity.
 - 194 automated tests. They compare the solver with full enumeration on small boards and hold every shipped level to exactly one solution and to the difficulty limits.
 - 60 frames per second on a Redmi Note 8 Pro: 2 late frames among 59,624 in 17 minutes of constant tapping on a 72-piece board, without the phone warming up.
+- Even frames on fast screens: on a 120 Hz phone, 5–10% of the frames came 8 ms early or late. The game now asks Android for a 60 Hz screen while it is open, which leaves at most one uneven frame among 2,600. Drawing 120 frames would work too, but needs about 60% more processor time. The [measurements](docs/04-technical-design.md#8-performance) compare both.
 
 ## Documents
 
