@@ -23,7 +23,7 @@ namespace Game.Runtime
         [SerializeField] private Camera m_Camera;
         [SerializeField] private RectTransform m_BoardArea;
         [SerializeField] private TMP_Text m_LevelLabel;
-        [SerializeField] private Button m_RestartButton;
+        [SerializeField] private Canvas m_Canvas;
         [SerializeField] private GameObject m_ContinueHint;
         [SerializeField] private EndScreen m_End;
 
@@ -40,8 +40,18 @@ namespace Game.Runtime
         public TapHint Hint => m_Hint;
         public EndScreen End => m_End;
         public Camera Camera => m_Camera;
+        public Canvas Canvas => m_Canvas;
 
-        /// <summary>Off while something covers the board.</summary>
+        /// <summary>While the menu or the settings lie over the level: no touches, and its time stands still.</summary>
+        public bool IsPaused { get; set; }
+
+        /// <summary>A draft from the level window is open, and nothing is saved.</summary>
+        public bool IsTryingOut => m_Progress == null;
+
+        /// <summary>True until the first tap of the first level ever.</summary>
+        public bool IsFirstStart => m_Progress != null && m_Progress.Results.Count == 0 && LevelIndex == 0 && Session.Taps == 0;
+
+        /// <summary>Off while the developer panel covers the board.</summary>
         public bool AcceptsTouches { get; set; } = true;
 
         /// <summary>Seconds spent on this level, until it is solved.</summary>
@@ -53,7 +63,6 @@ namespace Game.Runtime
         private void Awake()
         {
             Application.targetFrameRate = k_FrameRate;
-            m_RestartButton.onClick.AddListener(Restart);
             m_End.PlayAgain.onClick.AddListener(PlayAgain);
             m_Taps.Tapped += TouchAt;
         }
@@ -126,20 +135,25 @@ namespace Game.Runtime
 
         private void Update()
         {
-            // The safe area and the canvas settle after the first frame, and tablets can change shape.
+            FitBoard();
+            Tick(Time.deltaTime);
+        }
+
+        /// <summary>Follows the board area: it settles after the first frame, is smaller in the menu, and tablets can change shape.</summary>
+        public void FitBoard()
+        {
             if (BoardArea() != m_ShownArea)
                 ShowBoard();
-            Tick(Time.deltaTime);
         }
 
         public void Tick(float deltaTime)
         {
-            if (!Session.IsSolved)
+            if (!Session.IsSolved && !IsPaused)
                 LevelTime += deltaTime;
             m_View.Tick(deltaTime);
             m_Hint.Tick(deltaTime);
             m_End.Tick(deltaTime);
-            m_ContinueHint.SetActive(CanContinue);
+            m_ContinueHint.SetActive(CanContinue && !IsPaused);
         }
 
         public void Open(int index)
@@ -147,7 +161,7 @@ namespace Game.Runtime
             LevelIndex = index;
             Dress(m_Levels.PaletteOf(index));
             Load(m_Levels.Levels[index]);
-            m_LevelLabel.SetText("Level {0}", index + 1);
+            m_LevelLabel.SetText("{0}", index + 1);
             if (m_Progress == null || !m_Progress.Restore(Level.name, Level.Stamp, Session, out float seconds))
                 return;
             LevelTime = seconds;
@@ -203,15 +217,25 @@ namespace Game.Runtime
         {
             Session.Restart();
             LevelTime = 0;
-            m_ContinueHint.SetActive(false);
             ShowBoard();
         }
 
-        /// <summary>Opens the next level after a win, or the end screen after the last one.</summary>
+        public void RefreshTexts()
+        {
+            if (m_End.IsShown)
+                ShowEnd();
+        }
+
+        /// <summary>A tap after a win opens the next level, or the end screen after the last one.</summary>
         public void Continue()
         {
-            if (!CanContinue)
-                return;
+            if (CanContinue)
+                MoveOn();
+        }
+
+        /// <summary>After a solved level, without waiting for the win to play.</summary>
+        public void MoveOn()
+        {
             if (LevelIndex + 1 < LevelCount)
                 Open(LevelIndex + 1);
             else
@@ -222,7 +246,7 @@ namespace Game.Runtime
         public void TouchAt(Vector2 screenPoint)
         {
             Vector2 world = m_Camera.ScreenToWorldPoint(screenPoint);
-            if (!AcceptsTouches || m_End.IsShown || world.y > m_ShownArea.yMax) // the top bar has its own buttons
+            if (!AcceptsTouches || IsPaused || m_End.IsShown || world.y > m_ShownArea.yMax) // the top bar has its own buttons
                 return;
             if (Session.IsSolved)
                 Continue();

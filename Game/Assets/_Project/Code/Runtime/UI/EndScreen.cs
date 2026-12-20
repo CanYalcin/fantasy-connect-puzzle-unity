@@ -11,7 +11,7 @@ namespace Game.Runtime.UI
     /// <summary>Time and taps for every level on one page, so that a tester can share a screenshot.</summary>
     public sealed class EndScreen : MonoBehaviour
     {
-        private const string k_Row = "{0}<pos=28%>{1}<pos=66%>{2}\n";
+        private const string k_Row = "{0}<pos=34%>{1}<pos=67%>{2}\n";
         private const string k_NoResult = "–";
         private const float k_ButtonDelay = 1; // "Tap to continue" was in the same place: a second tap must not land here
 
@@ -51,7 +51,7 @@ namespace Game.Runtime.UI
         {
             var text = new StringBuilder();
             if (from < to)
-                text.AppendFormat(k_Row, "Level", "Time", "Taps");
+                text.AppendFormat(k_Row, Texts.Get(TextId.Level), Texts.Get(TextId.Time), Texts.Get(TextId.Taps));
             for (int i = from; i < to; i++)
             {
                 LevelResult result = results.Find(other => other.Level == levels[i].name);
