@@ -15,8 +15,6 @@ namespace Game.Runtime
     /// <summary>Runs the game: opens levels, passes taps to the session and lets the view follow.</summary>
     public sealed class GameRoot : MonoBehaviour
     {
-        private const int k_FrameRate = 60; // Android renders at 30 unless told otherwise
-
         [SerializeField] private LevelList m_Levels;
         [SerializeField] private BoardView m_View;
         [SerializeField] private TapHint m_Hint;
@@ -65,7 +63,7 @@ namespace Game.Runtime
 
         private void Awake()
         {
-            Application.targetFrameRate = k_FrameRate;
+            FrameRate.Apply();
             m_End.PlayAgain.onClick.AddListener(PlayAgain);
             m_Taps.Tapped += TouchAt;
         }
