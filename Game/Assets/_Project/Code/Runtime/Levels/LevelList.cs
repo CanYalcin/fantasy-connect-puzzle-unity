@@ -1,3 +1,5 @@
+using System;
+using Game.Runtime.View;
 using UnityEngine;
 
 namespace Game.Runtime.Levels
@@ -8,7 +10,20 @@ namespace Game.Runtime.Levels
     {
         [SerializeField] private LevelDefinition[] m_Levels;
 
+        [Tooltip("In order; the last one goes on to the end.")]
+        [SerializeField] private Stone[] m_Stones;
+
+        [Serializable]
+        private struct Stone
+        {
+            public Palette Palette;
+            public int FirstLevel;
+        }
+
         public LevelDefinition[] Levels => m_Levels;
+
+        /// <summary>The colours of the level at this place in the list, counted from 0.</summary>
+        public Palette PaletteOf(int index) => Array.FindLast(m_Stones, stone => stone.FirstLevel <= index + 1).Palette;
 
 #if UNITY_EDITOR
         /// <summary>Replaces the order; for the level tools.</summary>

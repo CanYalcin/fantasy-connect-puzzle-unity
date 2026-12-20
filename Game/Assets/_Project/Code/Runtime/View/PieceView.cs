@@ -205,10 +205,10 @@ namespace Game.Runtime.View
 
         private void ApplyColours(Channel channel)
         {
-            Color powered = m_Palette.LineOf(channel.Type);
-            channel.Line.color = Color.Lerp(m_Palette.DimLine, powered, channel.Power);
-            powered.a = channel.Power;
-            channel.Glow.color = powered;
+            channel.Line.color = Color.Lerp(m_Palette.DimLine, m_Palette.LineOf(channel.Type), channel.Power);
+            Color glow = m_Palette.GlowOf(channel.Type);
+            glow.a = channel.Power;
+            channel.Glow.color = glow;
             channel.Glow.enabled = channel.Power > 0;
         }
 

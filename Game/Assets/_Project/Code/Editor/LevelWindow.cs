@@ -20,7 +20,7 @@ namespace Game.Editor
     {
         private const string k_LevelFolder = "Assets/_Project/Content/Levels";
         private const string k_ListPath = "Assets/_Project/Content/Levels.asset";
-        private const string k_PalettePath = "Assets/_Project/Content/Palette.asset";
+        private const string k_PalettePath = "Assets/_Project/Content/Stones/Amethyst.asset";
         private const int k_MaxCandidates = 30;
         private const double k_SearchSeconds = 60;
         private const double k_SecondsPerTick = 0.03; // keeps the editor responsive

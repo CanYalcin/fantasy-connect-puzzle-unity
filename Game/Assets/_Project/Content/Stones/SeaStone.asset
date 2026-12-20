@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46da9741bc871d24ca8e2565dc537482, type: 3}
+  m_Name: SeaStone
+  m_EditorClassIdentifier: Game.Runtime::Game.Runtime.View.Palette
+  Wall: {r: 0.17044863, g: 0.28966433, b: 0.30848786, a: 1}
+  Background: {r: 0.03137255, g: 0.078431375, b: 0.08627451, a: 1}
+  Tile: {r: 0.36787343, g: 0.52905166, b: 0.5527543, a: 1}
+  Rim: {r: 0.654902, g: 0.75411767, b: 0.76705885, a: 1}
+  Deck: {r: 0.44784313, g: 0.60658824, b: 0.6272941, a: 1}
+  DimLine: {r: 0.039215688, g: 0.101960786, b: 0.11372549, a: 1}
+  DimMark: {r: 0.37254903, g: 0.5529412, b: 0.5764706, a: 1}
+  PoweredLine: {r: 0.76862746, g: 1, b: 0.9411765, a: 1}
+  PoweredTile: {r: 0.35979402, g: 0.533772, b: 0.55804795, a: 1}
+  PoweredMark: {r: 0.0627451, g: 0.14509805, b: 0.15686275, a: 1}
+  SunGlow: {r: 0.12156863, g: 0.827451, b: 0.68235296, a: 1}
+  MoonLine: {r: 0.8117647, g: 0.8862745, b: 1, a: 1}
+  MoonTile: {r: 0.35979402, g: 0.533772, b: 0.55804795, a: 1}
+  MoonMark: {r: 0.0627451, g: 0.14509805, b: 0.15686275, a: 1}
+  MoonGlow: {r: 0.30980393, g: 0.5254902, b: 1, a: 1}

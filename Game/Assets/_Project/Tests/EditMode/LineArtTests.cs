@@ -23,7 +23,7 @@ namespace Game.Tests
                     Assert.That(found.Glow, Is.Not.Null);
                 }
             }
-            Assert.That(art.Tile && art.Rim && art.Rune && art.SunMark && art.MoonMark && art.SunSource && art.MoonSource && art.MoonShade && art.SparkBurst && art.SparkCore && art.BridgeDeck && art.BridgeUnder && art.BridgeUnderGlow, Is.True, "a symbol is missing");
+            Assert.That(art.Tile && art.Rim && art.Rune && art.SunMark && art.MoonMark && art.SunSource && art.MoonSource && art.MoonShade && art.SparkBeam && art.SparkCore && art.SparkRing && art.BridgeDeck && art.BridgeUnder && art.BridgeUnderGlow && art.Wall, Is.True, "a symbol is missing");
         }
     }
 }

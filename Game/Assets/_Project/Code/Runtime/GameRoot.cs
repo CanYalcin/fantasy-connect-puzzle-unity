@@ -53,7 +53,6 @@ namespace Game.Runtime
         private void Awake()
         {
             Application.targetFrameRate = k_FrameRate;
-            m_Camera.backgroundColor = m_View.Palette.Background;
             m_RestartButton.onClick.AddListener(Restart);
             m_End.PlayAgain.onClick.AddListener(PlayAgain);
             m_Taps.Tapped += TouchAt;
@@ -146,6 +145,7 @@ namespace Game.Runtime
         public void Open(int index)
         {
             LevelIndex = index;
+            Dress(m_Levels.PaletteOf(index));
             Load(m_Levels.Levels[index]);
             m_LevelLabel.SetText("Level {0}", index + 1);
             if (m_Progress == null || !m_Progress.Restore(Level.name, Level.Stamp, Session, out float seconds))
@@ -157,9 +157,17 @@ namespace Game.Runtime
         /// <summary>Opens a level that need not be in the list, for trying out drafts. The place in the list stays, and nothing is saved from now on.</summary>
         public void Open(LevelDefinition level)
         {
+            if (m_View.Palette == null)
+                Dress(m_Levels.PaletteOf(0));
             SaveLevel();
             m_Progress = null;
             Load(level);
+        }
+
+        private void Dress(Palette palette)
+        {
+            m_View.Dress(palette);
+            m_Camera.backgroundColor = palette.Background;
         }
 
         private void Load(LevelDefinition level)
@@ -225,7 +233,9 @@ namespace Game.Runtime
         private void ShowBoard()
         {
             m_ShownArea = BoardArea();
-            m_View.Show(Session, m_ShownArea);
+            float height = 2 * m_Camera.orthographicSize;
+            var size = new Vector2(height * m_Camera.aspect, height);
+            m_View.Show(Session, m_ShownArea, new Rect((Vector2)m_Camera.transform.position - size / 2, size));
             ShowHint();
         }
 
