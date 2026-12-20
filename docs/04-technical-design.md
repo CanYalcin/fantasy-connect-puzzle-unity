@@ -234,10 +234,24 @@ The tiers rated level 9 like level 3. Near misses were added because they set it
 Profiling starts with the first playable build:
 
 1. **Frame pacing test (done, results below):** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone, and no source shows a fix in 6.7, so it was measured instead of assumed. One developer reports the opposite on a 90 Hz phone, so a 90 or 120 Hz phone is tested before the game reaches a wider audience.
-2. **Heaviest scene:** a full 7 × 11 board, two energies, the win wave. Measured again after the line effect is added and before testers get a build.
-3. **Heat:** one 20-minute session. If the phone warms up, the frame rate is lowered while nothing moves, since players think for long stretches.
+2. **Heaviest scene (done):** a full 7 × 11 board with two energies. Measured again with the final look and sound.
+3. **Heat (done):** one long session. Had the phone warmed up, the frame rate would have been lowered while nothing moves, since players think for long stretches.
 
 When something is slow: look up known causes and read the profiler first, then experiment. Results are recorded in this document.
+
+### Results: heat, 2026-12-20
+
+Same phone, Dev build with the final look and sound, level 30 (two energies, 72 pieces), eight taps per second for 17 minutes, full brightness, on a USB cable:
+
+| | Start | Minute 2 | End |
+|---|---|---|---|
+| Battery | 32.2 °C | 31.8 °C | 31.5 °C |
+| Case, as the phone reports it | 36.9 °C | 35.8 °C | 35.6 °C |
+| Processor | 46.9 °C | 40.9 °C | 40.7 °C |
+
+- **Frames:** 59.99 per second on average, 2 late ones among the 59,624 checked.
+- **The phone does not warm up** and never reported thermal throttling. It was warmest at the start, right after the installation. The frame rate stays at 60 all the time; lowering it would add code without a benefit.
+- **Limits:** one phone, and the cable was connected, so battery use was not measured.
 
 ### Results: both energies, 2026-12-18
 
@@ -270,7 +284,7 @@ Redmi Note 8 Pro, Android 11, portrait, Dev build, a board of 37 pieces, eight t
 
 **By hand:**
 - The user plays each batch of about 10 levels, always on a phone. The same levels felt unsolvable on a PC.
-- Time and taps per level are stored on the phone and shown on the end screen. The game sends nothing anywhere; testers share a screenshot. Android's own backup may keep the save file in the player's Google account, so progress survives a new phone.
+- Time and taps per level are stored on the phone and shown on the end screen. The game sends nothing anywhere and does not even have the permission to go online; testers share a screenshot. Android's own backup may keep the save file in the player's Google account, so progress survives a new phone.
 
 ## 10. Risks
 
