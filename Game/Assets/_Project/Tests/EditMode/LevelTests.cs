@@ -131,7 +131,8 @@ namespace Game.Tests
             {
                 int pieces = m_Levels[i].Cells.Count(cell => cell.Kind != CellKind.Empty);
                 bool isBreather = i == 4 || i == 8 || i == 12;
-                Assert.That(pieces, Is.GreaterThan(largest * (isBreather ? 0.7 : 0.85)), m_Levels[i].name);
+                bool isPause = i == 15; // four large boards in a row bored a tester
+                Assert.That(pieces, isPause ? Is.LessThan(largest * 0.7) : Is.GreaterThan(largest * (isBreather ? 0.7 : 0.85)), m_Levels[i].name);
                 largest = Mathf.Max(largest, pieces);
             }
         }

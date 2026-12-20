@@ -26,6 +26,8 @@ namespace Game.LevelTools
                 return $"{report.WhatIfSteps} what-if steps, at most {WhatIfSteps} allowed";
             if (report.NearMissesPerPiece > NearMissesPerPiece)
                 return $"{report.NearMissesPerPiece:0.0} near misses per piece, at most {NearMissesPerPiece} allowed";
+            if (report.CanLookSolved)
+                return "all runes can be lit with pieces left over";
             return null;
         }
     }

@@ -40,6 +40,24 @@ namespace Game.Tests
             return count;
         }
 
+        /// <summary>Whether all runes can be lit, without a short circuit, on a board that is not solved.</summary>
+        public static bool CanLookSolved(Board board)
+        {
+            bool isFound = false;
+            var flow = new EnergyFlow(board);
+            new BruteForce(board, int.MaxValue, () =>
+            {
+                if (isFound)
+                    return;
+                flow.Recompute();
+                bool isLit = !flow.HasShortCircuit;
+                for (int cell = 0; cell < board.Count && isLit; cell++)
+                    isLit = board[cell].Kind != CellKind.Rune || Rules.IsLit(board, flow, cell);
+                isFound = isLit && !Rules.IsSolved(board, flow);
+            }).Place(0, 0);
+            return isFound;
+        }
+
         private int Mismatches()
         {
             int count = 0;

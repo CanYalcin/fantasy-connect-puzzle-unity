@@ -21,6 +21,7 @@ namespace Game.LevelTools
     {
         private readonly SolverBoard m_Board;
         private long? m_NearMisses;
+        private bool? m_CanLookSolved;
 
         internal SolveReport(SolverBoard board) => m_Board = board;
 
@@ -57,6 +58,16 @@ namespace Game.LevelTools
         {
             get => m_NearMisses ??= m_Board == null ? 0 : NearMissCounter.Count(m_Board);
             set => m_NearMisses = value;
+        }
+
+        /// <summary>
+        /// Every rune can be lit while some pieces are left over. Testers took that for a solved level that the
+        /// game refuses. Looked up on first use, because it takes a while.
+        /// </summary>
+        public bool CanLookSolved
+        {
+            get => m_CanLookSolved ??= m_Board != null && LeftoverFinder.Exists(m_Board);
+            set => m_CanLookSolved = value;
         }
 
         public float NearMissesPerPiece => Pieces == 0 ? 0 : (float)NearMisses / Pieces;

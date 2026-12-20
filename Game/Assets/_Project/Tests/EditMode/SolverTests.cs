@@ -44,6 +44,28 @@ namespace Game.Tests
         }
 
         [Test]
+        public void LooksSolvedMatchesFullEnumeration()
+        {
+            int can = 0;
+            int cannot = 0;
+            for (int seed = 0; seed < 400 && can + cannot < 90; seed++)
+            {
+                Board board = RandomBoards.Create(seed, 3, 2 + seed % 2, 1 + seed % 3 / 2, seed % 2 == 0, seed % 5 == 0 ? 1 : 0, seed % 2 * 3);
+                if (board == null)
+                    continue;
+                SolveReport report = Solver.Solve(board);
+                if (report.Solutions != SolutionCount.One)
+                    continue;
+                bool expected = BruteForce.CanLookSolved(board);
+                Assert.That(report.CanLookSolved, Is.EqualTo(expected), $"seed {seed}");
+                can += expected ? 1 : 0;
+                cannot += expected ? 0 : 1;
+            }
+            Assert.That(can, Is.GreaterThan(5));
+            Assert.That(cannot, Is.GreaterThan(20));
+        }
+
+        [Test]
         public void MatchesThePlaytestBoards()
         {
             foreach (PlaytestBoards.Entry entry in PlaytestBoards.All)
@@ -85,7 +107,9 @@ namespace Game.Tests
             // The player needed about 15 minutes and six attempts for it; the other eight took up to 3:27.
             for (int i = 0; i < PlaytestBoards.All.Count; i++)
             {
-                string problem = LevelLimits.Check(Solver.Solve(PlaytestBoards.All[i].CreateBoard()));
+                SolveReport report = Solver.Solve(PlaytestBoards.All[i].CreateBoard());
+                report.CanLookSolved = false; // a later rule, which some of these boards break
+                string problem = LevelLimits.Check(report);
                 Assert.That(problem, i == 8 ? Is.Not.Null : Is.Null, PlaytestBoards.All[i].Name);
             }
         }
@@ -100,6 +124,7 @@ namespace Game.Tests
             Assert.That(LevelLimits.Check(new SolveReport { Solutions = SolutionCount.One, Pieces = 9, NeedsNestedWhatIf = true }), Does.Contain("what-if"));
             Assert.That(LevelLimits.Check(new SolveReport { Solutions = SolutionCount.One, Pieces = 9, WhatIfSteps = 1, NearMisses = 144 }), Is.Null);
             Assert.That(LevelLimits.Check(Solver.Solve(Column(Sun(8), Pipe(9), SunRune(1)))), Does.Contain("solved at the start"));
+            Assert.That(LevelLimits.Check(new SolveReport { Solutions = SolutionCount.One, Pieces = 9, CanLookSolved = true }), Does.Contain("left over"));
         }
 
         [Test]

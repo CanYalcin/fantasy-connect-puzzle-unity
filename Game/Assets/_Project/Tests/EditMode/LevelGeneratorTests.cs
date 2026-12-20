@@ -182,7 +182,7 @@ namespace Game.Tests
         }
 
         [TestCase("Reflection", 7, 7, 2, 0, 13000093)]
-        [TestCase("Ripple", 4, 5, 1, 2, 3001385)]
+        [TestCase("Ripple", 4, 4, 1, 1, 3569263)]
         public void World1CanStillBeMadeAgain(string name, int columns, int rows, int symmetry, int emptyCells, int seed)
         {
             var shipped = AssetDatabase.LoadAssetAtPath<LevelDefinition>($"Assets/_Project/Content/Levels/{name}.asset");
