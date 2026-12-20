@@ -118,7 +118,9 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 
 - **Magical energy lines:** channels are a line image with a soft glow and gentle edges, plus a cheap animated shimmer along the line. **Not** flat strokes. Unpowered channels are dim; powered ones show the magical look in their type's colour.
 - **Performance:** effects are baked into sprites plus a cheap shimmer. No full-screen bloom, no heavy particles.
-- **Colours:** palette and the two energy colours are decided in visual identity work. Working pair: gold (sun) and silver-blue (moon). Avoid purple vs. blue.
+- **Rune stone:** the board is made of matte carved stone in front of a plain dark gradient. A first version with a patterned wall, light edges on the lines and stronger colours tired the eyes. The stone changes along the levels: basalt (1–5), moss stone (6–10), sea stone (11–15), iron stone (16–18), amethyst (19–24), obsidian (25–30). A tester was bored by one colour for a whole world.
+- **Colours:** in world 1 the energy changes colour with the stone, from ember orange over green and turquoise to gold. In world 2 the sun is always gold and the moon always silver-blue. Dark lines keep a contrast of at least 2.5 to their stone, lit ones at least 3; a test checks every stone.
+- **Soft light, no hard cartoon shapes:** energy glows, and where the two energies meet, soft light from both sides runs into a white core with spreading rings.
 - **Never colour alone:** sun and moon runes and sources carry different symbols, so the two types are distinguishable without colour.
 - **Readability before decoration:** source, target and connection must be recognisable at a glance.
 - **Font:** Aileron (CC0).

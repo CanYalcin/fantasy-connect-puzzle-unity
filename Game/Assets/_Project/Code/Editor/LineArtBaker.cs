@@ -27,10 +27,17 @@ namespace Game.Editor
         private const float k_DeckLength = 0.5f;
         private const float k_DeckShadow = 0.16f;
         private const float k_MoonRadius = 0.52f;
+        private const float k_Bevel = 0.07f;
+        private const float k_BevelLight = 0.15f;
 
-        // Lengths of the spikes, from one end of the fan to the other; uneven, so that it looks wild
-        private static readonly float[] s_BurstTips = { 0.5f, 0.85f, 0.6f, 1.05f, 0.75f, 1.2f, 0.7f, 0.95f, 0.55f, 0.8f, 0.45f };
-        private static readonly float[] s_CoreTips = { 0.55f, 0.4f, 0.62f, 0.36f, 0.5f, 0.42f, 0.6f, 0.38f, 0.52f };
+        // Its own texture, outside the atlas
+        private const string k_Wall = "Assets/_Project/Art/Wall.png";
+        private const int k_WallWidth = 512;
+        private const int k_WallHeight = 1120;
+        private const float k_WallSide = 8; // half its height
+
+        private static readonly Vector2 s_Light = new Vector2(-0.45f, 0.89f);
+
         private static readonly Vector2[] s_BridgeUnder = { SideMiddle(1), SideMiddle(4) };
 
         // Pixels added around the outline Unity cuts from the alpha; without them it trims tips and glow.
@@ -46,7 +53,8 @@ namespace Game.Editor
                 art = ScriptableObject.CreateInstance<LineArt>();
                 AssetDatabase.CreateAsset(art, k_Asset);
             }
-            art.Tile = Draw("Tile", p => Fill(HexDistance(p) + k_TileGap));
+            art.Tile = Draw("Tile", p => Grey(Relief(p)) + new Color(0, 0, 0, Fill(HexDistance(p) + k_TileGap)));
+            art.Wall = Draw(k_Wall, k_WallWidth, k_WallHeight, k_WallSide, p => Grey(WallLight(p)) + new Color(0, 0, 0, 1));
             art.Rim = Draw("Rim", p => Fill(Mathf.Abs(HexDistance(p) + k_RimInset) - k_RimWidth));
             art.HintRing = Draw("HintRing", p => Fill(Mathf.Abs(p.magnitude - 0.6f) - k_RimWidth));
             art.Rune = Draw("Rune", p => Fill(p.magnitude - 0.38f));
@@ -55,8 +63,9 @@ namespace Game.Editor
             art.SunSource = Draw("SunSource", p => Fill(StarDistance(p, 8, 0.56f, 0.32f)));
             art.MoonSource = Draw("MoonSource", p => Fill(p.magnitude - k_MoonRadius));
             art.MoonShade = Draw("MoonShade", p => Fill(Mathf.Max(p.magnitude - k_MoonRadius + 0.05f, (p - new Vector2(0.22f, 0.1f)).magnitude - 0.42f)));
-            art.SparkBurst = Draw("SparkBurst", p => Fill(Mathf.Max(BurstDistance(p, s_BurstTips, Mathf.PI, 0.36f), -p.x - 0.05f)));
-            art.SparkCore = Draw("SparkCore", p => Mathf.Max(Fill(BurstDistance(p, s_CoreTips, 2 * Mathf.PI, 0.26f)), Mathf.Exp(-p.sqrMagnitude / 0.09f)));
+            art.SparkBeam = Draw("SparkBeam", p => 0.9f * Mathf.Exp(-(p.x - 0.2f) * (p.x - 0.2f) / 0.13f - p.y * p.y / 0.06f));
+            art.SparkCore = Draw("SparkCore", p => Mathf.Clamp01(1.3f * Mathf.Exp(-p.sqrMagnitude / 0.025f) + 0.5f * Mathf.Exp(-p.sqrMagnitude / 0.1f)));
+            art.SparkRing = Draw("SparkRing", p => Mathf.Exp(-(p.magnitude - 0.9f) * (p.magnitude - 0.9f) / 0.003f));
             art.BridgeDeck = Draw("BridgeDeck", p => Fill(Mathf.Max(Mathf.Abs(p.x) - k_DeckWidth, Mathf.Abs(p.y) - k_DeckLength)));
             art.BridgeUnder = Draw("BridgeUnder", p => Fill(Mathf.Max(PathDistance(p, s_BridgeUnder) - k_LineWidth, k_DeckWidth - Mathf.Abs(p.x))) * Mathf.Lerp(0.35f, 1, OutOfShadow(p)));
             art.BridgeUnderGlow = Draw("BridgeUnderGlow", p => Glow(PathDistance(p, s_BridgeUnder)) * OutOfShadow(p));
@@ -77,6 +86,39 @@ namespace Game.Editor
         }
 
         private static float Fill(float distance) => Mathf.Clamp01(0.5f - distance * k_Size / (2 * k_Reach));
+
+        private static Color Grey(float light) => new Color(light, light, light, 0);
+
+        /// <summary>How light the tile is: rough stone with a bevel that catches light from the upper left.</summary>
+        private static float Relief(Vector2 p)
+        {
+            float nearest = float.MinValue;
+            Vector2 normal = default;
+            for (int side = 0; side < Hex.Sides; side++)
+            {
+                Vector2 middle = SideMiddle(side);
+                float distance = Vector2.Dot(p, middle.normalized) - middle.magnitude;
+                if (distance <= nearest)
+                    continue;
+                nearest = distance;
+                normal = middle.normalized;
+            }
+            float light = LineArt.TileShade + 0.05f * (Rough(p * 3) - 0.5f);
+            bool isBevel = nearest > -k_TileGap - k_Bevel;
+            return Mathf.Clamp01(isBevel ? light + k_BevelLight * Vector2.Dot(normal, s_Light) : light);
+        }
+
+        /// <summary>A plain gradient: light behind the board, dark at the edges. The fine noise hides its steps.</summary>
+        private static float WallLight(Vector2 p)
+        {
+            var fromCentre = new Vector2(p.x / (k_WallSide * 1.1f), p.y / k_WallSide);
+            float light = Mathf.Lerp(0.8f, 0.3f, Mathf.SmoothStep(0, 1, fromCentre.magnitude));
+            float noise = Mathf.Repeat(Mathf.Sin(Vector2.Dot(p, new Vector2(1291.7f, 7823.3f))) * 43758.5f, 1) - 0.5f;
+            return light + 0.025f * noise;
+        }
+
+        // Noise in three sizes, around 0.5
+        private static float Rough(Vector2 p) => (Mathf.PerlinNoise(p.x + 20, p.y + 20) * 4 + Mathf.PerlinNoise(p.x * 3 + 70, p.y * 3 + 70) * 2 + Mathf.PerlinNoise(p.x * 9 + 90, p.y * 9 + 90)) / 7;
 
         private static float Glow(float distance) => k_GlowStrength * Mathf.Exp(-distance * distance / (k_GlowWidth * k_GlowWidth));
 
@@ -114,16 +156,6 @@ namespace Game.Editor
 
         // 0 at the edge of the deck, 1 where its shadow ends
         private static float OutOfShadow(Vector2 p) => Mathf.Clamp01((Mathf.Abs(p.x) - k_DeckWidth) / k_DeckShadow);
-
-        // Spikes in a fan around +x. Straight edges between tips and notches, measured along the ray.
-        private static float BurstDistance(Vector2 p, float[] tips, float fan, float notch)
-        {
-            float place = Mathf.Clamp01(Mathf.Atan2(p.y, p.x) / fan + 0.5f) * tips.Length;
-            int spike = Mathf.Min((int)place, tips.Length - 1);
-            float fromTip = Mathf.Abs(place - spike - 0.5f) * 2;
-            float edge = 1 / Mathf.Lerp(1 / tips[spike], 1 / notch, fromTip);
-            return (p.magnitude - edge) * 0.5f;
-        }
 
         private static float PathDistance(Vector2 p, Vector2[] path)
         {
@@ -169,24 +201,25 @@ namespace Game.Editor
             return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.8660254f;
         }
 
-        private static Sprite Draw(string name, Func<Vector2, float> alpha)
+        private static Sprite Draw(string name, Func<Vector2, float> alpha) => Draw(name, p => new Color(1, 1, 1, alpha(p)));
+
+        private static Sprite Draw(string name, Func<Vector2, Color> colour) => Draw($"{k_Folder}/{name}.png", k_Size, k_Size, k_Reach, colour);
+
+        /// <summary>The sprite reaches this far up and down from its middle.</summary>
+        private static Sprite Draw(string path, int width, int height, float reach, Func<Vector2, Color> colour)
         {
-            var texture = new Texture2D(k_Size, k_Size, TextureFormat.RGBA32, false);
-            var pixels = new Color32[k_Size * k_Size];
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            var pixels = new Color32[width * height];
             for (int i = 0; i < pixels.Length; i++)
-            {
-                var p = new Vector2(i % k_Size + 0.5f, i / k_Size + 0.5f) * (2 * k_Reach / k_Size) - Vector2.one * k_Reach;
-                pixels[i] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha(p) * 255));
-            }
+                pixels[i] = colour(new Vector2(i % width + 0.5f - width / 2f, i / width + 0.5f - height / 2f) * (2 * reach / height));
             texture.SetPixels32(pixels);
-            string path = $"{k_Folder}/{name}.png";
             File.WriteAllBytes(path, texture.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texture);
             AssetDatabase.ImportAsset(path);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = k_Size / (2 * k_Reach);
+            importer.spritePixelsPerUnit = height / (2 * reach);
             importer.mipmapEnabled = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed; // the atlas compresses
             var settings = new TextureImporterSettings();

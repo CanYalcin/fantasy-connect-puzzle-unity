@@ -15,7 +15,11 @@ namespace Game.Runtime.View
             public Sprite Glow;
         }
 
+        /// <summary>How much of the palette's tile colour is left on average, because the tile has a grey relief.</summary>
+        public const float TileShade = 0.72f;
+
         public Shape[] Shapes;
+        public Sprite Wall;
         public Sprite Tile;
         public Sprite Rim;
         public Sprite HintRing;
@@ -25,8 +29,9 @@ namespace Game.Runtime.View
         public Sprite SunSource;
         public Sprite MoonSource;
         public Sprite MoonShade; // the dark part of it; the rest looks like a crescent
-        public Sprite SparkBurst; // one half, towards +x
+        public Sprite SparkBeam; // the light of one side, towards +x
         public Sprite SparkCore;
+        public Sprite SparkRing;
 
         public Sprite BridgeDeck; // lies under the upper channel
 

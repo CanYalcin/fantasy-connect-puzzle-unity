@@ -42,6 +42,35 @@ namespace Game.Tests
             piece.GetComponentsInChildren<SpriteRenderer>(true).Single(renderer => renderer.name == name);
 
         [Test]
+        public void TheStoneFollowsTheLevels()
+        {
+            Palette first = View.Palette;
+            m_Game.Open(5);
+            Assert.That(View.Palette, Is.Not.SameAs(first));
+            Assert.That(m_Game.Camera.backgroundColor, Is.EqualTo(View.Palette.Background));
+            Assert.That(Part(View, "Wall").color, Is.EqualTo(View.Palette.Wall));
+            int source = FirstCell(CellKind.Source);
+            Assert.That(Part(View.PieceAt(source), "Tile").color, Is.EqualTo(View.Palette.PoweredTile), "pieces are reused");
+            m_Game.Open(4);
+            Assert.That(View.Palette, Is.SameAs(first));
+
+            Bounds wall = Part(View, "Wall").bounds;
+            float height = m_Game.Camera.orthographicSize;
+            Assert.That(wall.extents.y, Is.GreaterThanOrEqualTo(height));
+            Assert.That(wall.extents.x, Is.GreaterThanOrEqualTo(height * m_Game.Camera.aspect));
+        }
+
+        [Test]
+        public void SparksTakeTheColoursOfTheStone()
+        {
+            Open(1, Sun(8), Pipe(9), Pipe(9), Moon(1));
+            m_Game.Open(19);
+            Assert.That(View.SparkCount, Is.GreaterThan(0));
+            Assert.That(Part(View.SparkAt(0), "Sun").color, Is.EqualTo(View.Palette.SunGlow));
+            Assert.That(Part(View.SparkAt(0), "Moon").color, Is.EqualTo(View.Palette.MoonGlow));
+        }
+
+        [Test]
         public void EachEnergyHasItsOwnColourAndSymbols()
         {
             Open(1, Sun(8), SunRune(1), MoonRune(8), Moon(1));

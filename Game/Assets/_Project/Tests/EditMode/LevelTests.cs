@@ -2,6 +2,7 @@ using System.Linq;
 using Game.Core;
 using Game.LevelTools;
 using Game.Runtime.Levels;
+using Game.Runtime.View;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -14,14 +15,15 @@ namespace Game.Tests
     /// </summary>
     public class LevelTests
     {
+        private LevelList m_List;
         private LevelDefinition[] m_Levels;
 
         [SetUp]
         public void LoadLevels()
         {
-            var list = AssetDatabase.LoadAssetAtPath<LevelList>("Assets/_Project/Content/Levels.asset");
-            Assert.That(list, Is.Not.Null, "Levels.asset is missing");
-            m_Levels = list.Levels;
+            m_List = AssetDatabase.LoadAssetAtPath<LevelList>("Assets/_Project/Content/Levels.asset");
+            Assert.That(m_List, Is.Not.Null, "Levels.asset is missing");
+            m_Levels = m_List.Levels;
             Assert.That(m_Levels, Is.Not.Empty);
             Assert.That(m_Levels.Select(level => level.name), Is.Unique, "results are stored by name");
         }
@@ -148,6 +150,42 @@ namespace Game.Tests
         {
             foreach (LevelDefinition level in m_Levels)
                 Assert.That(level.SolutionTaps, Is.All.LessThanOrEqualTo(3), level.name);
+        }
+
+        [Test]
+        public void EveryStoneKeepsTheLinesReadable()
+        {
+            Palette[] stones = Enumerable.Range(0, k_AllLevels).Select(m_List.PaletteOf).Distinct().ToArray();
+            Assert.That(stones.Length, Is.EqualTo(6));
+            foreach (Palette stone in stones)
+            {
+                foreach (Color tile in new[] { stone.Tile, stone.PoweredTile })
+                {
+                    Color shown = tile * LineArt.TileShade;
+                    Assert.That(Contrast(stone.DimLine, shown), Is.GreaterThan(2.5f), $"{stone.name}, dark line");
+                    Assert.That(Contrast(stone.PoweredLine, shown), Is.GreaterThan(3), $"{stone.name}, lit line");
+                }
+            }
+            for (int i = k_World1; i < k_AllLevels; i++)
+            {
+                Assert.That(m_List.PaletteOf(i).PoweredLine, Is.EqualTo(m_List.PaletteOf(k_World1).PoweredLine), "the sun keeps its colour");
+                Assert.That(m_List.PaletteOf(i).MoonLine, Is.EqualTo(m_List.PaletteOf(k_World1).MoonLine), "the moon keeps its colour");
+                Assert.That(Contrast(m_List.PaletteOf(i).MoonLine, m_List.PaletteOf(i).MoonTile * LineArt.TileShade), Is.GreaterThan(3));
+            }
+        }
+
+        // As in the web accessibility guidelines
+        private static float Contrast(Color a, Color b)
+        {
+            float first = Luminance(a) + 0.05f;
+            float second = Luminance(b) + 0.05f;
+            return Mathf.Max(first, second) / Mathf.Min(first, second);
+        }
+
+        private static float Luminance(Color colour)
+        {
+            Color linear = colour.linear;
+            return 0.2126f * linear.r + 0.7152f * linear.g + 0.0722f * linear.b;
         }
 
         [Test]

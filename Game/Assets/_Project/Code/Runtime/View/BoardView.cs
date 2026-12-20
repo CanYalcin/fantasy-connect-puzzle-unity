@@ -15,13 +15,14 @@ namespace Game.Runtime.View
         [SerializeField] private PieceView m_PiecePrefab;
         [SerializeField] private SparkView m_SparkPrefab;
         [SerializeField] private LineArt m_Art;
-        [SerializeField] private Palette m_Palette;
+        [SerializeField] private SpriteRenderer m_Wall;
 
         private readonly List<PieceView> m_Pool = new List<PieceView>();
         private readonly List<SparkView> m_Sparks = new List<SparkView>();
         private PieceView[] m_Pieces;
         private LevelSession m_Session;
         private HexLayout m_Layout;
+        private Palette m_Palette;
         private Vector2 m_Centre;
         private float m_WinClock = k_WinTime;
 
@@ -40,9 +41,21 @@ namespace Game.Runtime.View
         /// <summary>The piece in a cell, or null in an empty one.</summary>
         public PieceView PieceAt(int cell) => m_Pieces[cell];
 
-        /// <summary>Draws the session as it is now, without animation.</summary>
-        public void Show(LevelSession session, Rect area)
+        /// <summary>From the next <see cref="Show"/> on, the board is made of this stone.</summary>
+        public void Dress(Palette palette)
         {
+            m_Palette = palette;
+            m_Wall.color = palette.Wall;
+            foreach (SparkView spark in m_Sparks)
+                spark.Dress(m_Art, palette);
+        }
+
+        /// <summary>Draws the session as it is now, without animation, on a wall that fills the whole view.</summary>
+        public void Show(LevelSession session, Rect area, Rect view)
+        {
+            m_Wall.transform.position = view.center;
+            Vector2 wall = m_Wall.sprite.bounds.size;
+            m_Wall.transform.localScale = Vector3.one * Mathf.Max(view.width / wall.x, view.height / wall.y);
             m_Session = session;
             m_Centre = area.center;
             m_Layout = new HexLayout(session.Board, area.width, area.height);
