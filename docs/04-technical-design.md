@@ -270,7 +270,7 @@ Redmi Note 8 Pro, Android 11, portrait, Dev build, a board of 37 pieces, eight t
 
 **By hand:**
 - The user plays each batch of about 10 levels, always on a phone. The same levels felt unsolvable on a PC.
-- Time and taps per level are stored on the phone and shown on the end screen. The game sends nothing anywhere; testers share a screenshot. Android's own backup may keep the save file in the player's Google account, so progress survives a new phone.
+- Time and taps per level are stored on the phone and shown on the end screen. The game sends nothing anywhere and does not even have the permission to go online; testers share a screenshot. Android's own backup may keep the save file in the player's Google account, so progress survives a new phone.
 
 ## 10. Risks
 
