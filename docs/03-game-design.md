@@ -89,7 +89,7 @@ Settings: sound, music, vibration, language
 ```
 
 - **The menu** shows the level that comes next behind the title. Progression is strictly linear: level N+1 unlocks when level N is solved. World 2 starts after level 18.
-- **Settings** is at the top right on every screen and turns into a cross while its window is open. A control never changes its place.
+- **Settings** is at the top right on every screen and turns into a cross while its window is open. A tap anywhere around the window closes it as well. A control never changes its place.
 - **Menu** is at the bottom in the middle, the easiest place to reach: pressing it by accident costs nothing, because the level waits as it was. The level shrinks back behind the title, the way in reversed.
 - **Restart** returns the level to its starting rotations. It is at the top left, away from the fingers, because it is rarely needed and throws work away. It asks nothing. An offer to undo it was tried and dropped: in this place nobody presses it by accident.
 - **Android's back button** goes one step back: out of the settings, from the level to the menu, out of the game.
@@ -112,12 +112,12 @@ Settings: sound, music, vibration, language
 | Rotate | ~0.12 s eased turn, rotate sound |
 | Connection made | energy travels outward from the source as a fast wave; channels "wake up" |
 | Connection broken | affected channels dim immediately |
-| Rune lit | short animation; each newly lit rune plays the next note of a scale, building a small melody |
-| Short circuit | sparks, crackle sound, light haptic |
-| Win | light wave across the whole board, a chord, light haptic; under 2 s |
+| Rune lit | it lights up with the wave of energy; no sound |
+| Short circuit | soft light and rings; no sound |
+| Win | light wave across the whole board, bells and a warm chord, light haptic; the player can go on after 1.2 s |
 | Fixed piece tapped | shake, lock sound |
 
-Haptics only on short circuit and win. All timings are starting values for tuning.
+The phone vibrates only at the end of a level, so that it means something. All timings are starting values for tuning.
 
 ## 9. Visual style
 
@@ -132,9 +132,9 @@ Haptics only on short circuit and win. All timings are starting values for tunin
 
 ## 10. Audio
 
-- One calm music loop.
-- Six sound effects: rotate, connect, rune lit (scale notes), short circuit, win, UI click.
-- The user chooses sounds and music; licences are tracked.
+- **Music:** soft, light and magical. It changes with the stones: *Crystal Cave* (levels 1–10), *Underwater Theme* (11–18), *Night Runes* (19–30). It stays well below the effects. Sources and licences are listed next to the files.
+- **Effects:** a turning stone in three variants, a fixed stone, the end of a level, a button. All are made by code from the same wood, stone and bell tones.
+- **One tap, one sound.** Flowing energy, a melody of lit runes and the meeting of the two energies had sounds of their own. Each was nice alone, but together with the stone they were a tiring chaos.
 
 ## 11. Teaching (no text)
 

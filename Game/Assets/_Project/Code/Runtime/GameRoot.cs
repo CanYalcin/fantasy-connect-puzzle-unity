@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Core;
+using Game.Runtime.Audio;
 using Game.Runtime.Input;
 using Game.Runtime.Levels;
 using Game.Runtime.Saving;
@@ -24,6 +25,7 @@ namespace Game.Runtime
         [SerializeField] private RectTransform m_BoardArea;
         [SerializeField] private TMP_Text m_LevelLabel;
         [SerializeField] private Canvas m_Canvas;
+        [SerializeField] private GameAudio m_Audio;
         [SerializeField] private GameObject m_ContinueHint;
         [SerializeField] private EndScreen m_End;
 
@@ -41,6 +43,7 @@ namespace Game.Runtime
         public EndScreen End => m_End;
         public Camera Camera => m_Camera;
         public Canvas Canvas => m_Canvas;
+        public GameAudio Audio => m_Audio;
 
         /// <summary>While the menu or the settings lie over the level: no touches, and its time stands still.</summary>
         public bool IsPaused { get; set; }
@@ -160,6 +163,8 @@ namespace Game.Runtime
         {
             LevelIndex = index;
             Dress(m_Levels.PaletteOf(index));
+            (AudioClip music, float loudness) = m_Levels.MusicOf(index);
+            m_Audio.PlayMusic(music, loudness);
             Load(m_Levels.Levels[index]);
             m_LevelLabel.SetText("{0}", index + 1);
             if (m_Progress == null || !m_Progress.Restore(Level.name, Level.Stamp, Session, out float seconds))
@@ -199,11 +204,19 @@ namespace Game.Runtime
         {
             TapResult result = Session.Tap(cell);
             if (result == TapResult.Locked)
+            {
                 m_View.Shake(cell);
+                m_Audio.Play(Sound.Locked);
+            }
             if (result != TapResult.Rotated && result != TapResult.Solved)
                 return;
             ShowHint();
             m_View.Refresh(cell);
+            // One sound for each tap: several at the same time are tiring.
+            bool isSolved = result == TapResult.Solved;
+            m_Audio.Play(isSolved ? Sound.Win : Sound.Turn);
+            if (isSolved)
+                m_Audio.Vibrate();
             if (result != TapResult.Solved)
                 return;
             m_View.PlayWin();

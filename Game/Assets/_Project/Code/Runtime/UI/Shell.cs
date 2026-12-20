@@ -1,3 +1,4 @@
+using Game.Runtime.Audio;
 using Game.Runtime.Saving;
 using TMPro;
 using UnityEngine;
@@ -47,8 +48,11 @@ namespace Game.Runtime.UI
 
         private void Awake()
         {
+            foreach (Button button in m_Game.Canvas.GetComponentsInChildren<Button>(true))
+                button.onClick.AddListener(() => m_Game.Audio.Play(Sound.Click));
             m_Start.onClick.AddListener(Play);
             m_SettingsButton.onClick.AddListener(ToggleSettings);
+            m_Window.Outside.onClick.AddListener(ToggleSettings);
             m_RestartButton.onClick.AddListener(m_Game.Restart);
             m_HomeButton.onClick.AddListener(ShowMenu);
             m_Window.Sound.onClick.AddListener(() => Switch(ref Settings.HasSound));
@@ -65,6 +69,7 @@ namespace Game.Runtime.UI
         {
             m_Store = store;
             Settings = store.Load();
+            ApplySwitches();
             RefreshTexts();
             m_Window.Hide();
             if (m_Game.IsTryingOut || m_Game.IsFirstStart || m_Game.End.IsShown)
@@ -171,6 +176,14 @@ namespace Game.Runtime.UI
         {
             m_Store.Save(Settings);
             m_Window.Refresh(Settings);
+            ApplySwitches();
+        }
+
+        private void ApplySwitches()
+        {
+            m_Game.Audio.HasSound = Settings.HasSound;
+            m_Game.Audio.HasMusic = Settings.HasMusic;
+            m_Game.Audio.HasVibration = Settings.HasVibration;
         }
 
         private void RefreshTexts()

@@ -11,6 +11,7 @@ namespace Game.Runtime.UI
     {
         private const float k_Faint = 0.4f;
 
+        [SerializeField] private Button m_Outside;
         [SerializeField] private Image m_Plate;
         [SerializeField] private Switch m_Sound;
         [SerializeField] private Switch m_Music;
@@ -28,6 +29,8 @@ namespace Game.Runtime.UI
             public Image Strike;
         }
 
+        /// <summary>Everything around the plate.</summary>
+        public Button Outside => m_Outside;
         public Button Sound => m_Sound.Button;
         public Button Music => m_Music.Button;
         public Button Vibration => m_Vibration.Button;

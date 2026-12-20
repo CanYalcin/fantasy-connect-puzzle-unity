@@ -45,14 +45,26 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9ecb7c266bcb8484f8d4045b484d38e6, type: 2}
   m_Stones:
   - Palette: {fileID: 11400000, guid: 6d971e62c4a6a6741a74aa87936c701d, type: 2}
+    Music: {fileID: 8300000, guid: 0f680a1cc7e98f245ae6d4d448f747be, type: 3}
+    Loudness: 0.76
     FirstLevel: 1
   - Palette: {fileID: 11400000, guid: c811eb15a7a8a8b4cb6926af9b1186e5, type: 2}
+    Music: {fileID: 8300000, guid: 0f680a1cc7e98f245ae6d4d448f747be, type: 3}
+    Loudness: 0.76
     FirstLevel: 6
   - Palette: {fileID: 11400000, guid: c2581a2b477a96141924226aea5d5b29, type: 2}
+    Music: {fileID: 8300000, guid: 21dde1612e163964eb4d7491cde9177c, type: 3}
+    Loudness: 0.97
     FirstLevel: 11
   - Palette: {fileID: 11400000, guid: b59e1a748178c334f872d7a3b9ee36c0, type: 2}
+    Music: {fileID: 8300000, guid: 21dde1612e163964eb4d7491cde9177c, type: 3}
+    Loudness: 0.97
     FirstLevel: 16
   - Palette: {fileID: 11400000, guid: b85b68729bc4bca4680e37fbd341cbf5, type: 2}
+    Music: {fileID: 8300000, guid: 130288497a488914d837120ff63ca295, type: 3}
+    Loudness: 0.97
     FirstLevel: 19
   - Palette: {fileID: 11400000, guid: a7f7fd433d7f09b45be0946918c79b91, type: 2}
+    Music: {fileID: 8300000, guid: 130288497a488914d837120ff63ca295, type: 3}
+    Loudness: 0.97
     FirstLevel: 25

@@ -1,0 +1,12 @@
+Crystal Cave.mp3
+  "Crystal Cave (song18)" by cynicmusic, CC0 1.0
+  https://opengameart.org/content/crystal-cave-song18 (downloaded 2026-12-20)
+
+Underwater Theme.mp3
+  "Underwater Theme" by CleytonKauffman, CC0 1.0
+  https://opengameart.org/content/underwater-theme (downloaded 2026-12-20)
+
+Night Runes.wav
+  Made for this game, by code. No outside material.
+
+The sound effects are made by Code/Editor/SoundBaker.cs. No outside material.
