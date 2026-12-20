@@ -20,8 +20,8 @@ Status: Agreed. Game rules and content: [`03-game-design.md`](03-game-design.md)
 - URP with the 2D Renderer, unlit sprites. No post-processing, 2D lights or shadows.
 - uGUI with TextMeshPro for screens; the board is drawn with sprites in world space.
 - Input System package.
-- Android: IL2CPP, ARM64, portrait only, `Application.targetFrameRate = 60`.
-- iOS-ready: no platform code outside one small haptics class, safe areas respected, several aspect ratios.
+- Android: IL2CPP, ARM64, portrait only, 60 frames per second on every screen (see section 8).
+- iOS-ready: no platform code outside two small classes (haptics, frame rate), safe areas respected, several aspect ratios.
 - New 6.7 projects enter Play Mode without a domain reload, so any static state needs an explicit reset. The design has one static entry point at most.
 - Not used: dependency-injection container, event bus, Addressables, tween library, analytics.
 - Adapted from the author's previous project: safe save file with backup, EN/TR text table, font asset, safe-area handling, Dev/Tester build profiles.
@@ -233,11 +233,27 @@ The tiers rated level 9 like level 3. Near misses were added because they set it
 
 Profiling starts with the first playable build:
 
-1. **Frame pacing test (done, results below):** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone, and no source shows a fix in 6.7, so it was measured instead of assumed. One developer reports the opposite on a 90 Hz phone, so a 90 or 120 Hz phone is tested before the game reaches a wider audience.
+1. **Frame pacing test (done, results below):** two builds, Optimized Frame Pacing on and off. In the author's previous project it caused stutter in portrait on this phone, and no source shows a fix in 6.7, so it was measured instead of assumed. A 120 Hz phone was tested later (results below); a 90 Hz phone has not been.
 2. **Heaviest scene (done):** a full 7 × 11 board with two energies. Measured again with the final look and sound.
 3. **Heat (done):** one long session. Had the phone warmed up, the frame rate would have been lowered while nothing moves, since players think for long stretches.
 
 When something is slow: look up known causes and read the profiler first, then experiment. Results are recorded in this document.
+
+### Results: 120 Hz screen, 2026-12-20
+
+Redmi Note 12 Pro, Android 13, screen set to 120 Hz, Dev build, level 30, eight taps per second. Two runs of 43 seconds each, given as run 1 / run 2:
+
+| | Frames per second | Frames a refresh or more early or late | Processor, share of one core |
+|---|---|---|---|
+| Before: 60 frames on a 120 Hz screen | 60 / 60 | 187 / 141 of 2,590 | 76% / 76% |
+| 120 frames on a 120 Hz screen | 120 / 120 | 3 / 2 of 4,960 | 120% / 123% |
+| **60 frames on a 60 Hz screen** | 60 / 60 | **1 / 0** of 2,600 | 76% / 79% |
+
+- **The problem:** the average was right, but 5–7% of the frames came a refresh (8 ms) early or late, up to 10% in longer runs. Unity keeps to 60 frames with a software timer, and a 120 Hz screen shows every small error of it. A 60 Hz screen hides them.
+- **The solution:** the game asks Android for a 60 Hz screen while it is open. The phone returns to 120 Hz as soon as the player leaves.
+- **Why not 120 frames:** it is just as even, but needs about 60% more processor time, in a game where the player mostly thinks.
+- **Why not Optimized Frame Pacing:** it costs frames on the main test phone, see below.
+- **Limits:** one phone. Android may ignore the request; the game then runs as before.
 
 ### Results: heat, 2026-12-20
 
