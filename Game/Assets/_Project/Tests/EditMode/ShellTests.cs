@@ -184,6 +184,33 @@ namespace Game.Tests
         }
 
         [Test]
+        public void OnlyTheAreaAroundThePlateClosesTheSettings()
+        {
+            m_Shell.ToggleSettings();
+            Transform outside = m_Shell.Window.Outside.transform;
+            foreach (UnityEngine.UI.Graphic graphic in m_Shell.Window.GetComponentsInChildren<UnityEngine.UI.Graphic>())
+                Assert.That(graphic.transform == outside || !graphic.transform.IsChildOf(outside), Is.True, $"a tap on {graphic.name} would close the window");
+            Assert.That(outside.GetSiblingIndex(), Is.Zero, "the plate lies above it");
+            var area = (RectTransform)outside;
+            Assert.That(area.rect.size, Is.EqualTo(((RectTransform)m_Game.Canvas.transform).rect.size));
+
+            Vector2 board = ScreenPointOf(FirstCell(CellKind.Channel));
+            m_Game.TouchAt(board);
+            Assert.That(m_Game.Session.Taps, Is.Zero, "the tap that closes the window turns nothing");
+        }
+
+        [Test]
+        public void TheSwitchesReachTheSound()
+        {
+            m_Shell.Settings.HasMusic = m_Shell.Settings.HasSound = m_Shell.Settings.HasVibration = false;
+            m_Shell.Speak(Language.English); // saves
+            Assert.That(m_Game.Audio.HasMusic || m_Game.Audio.HasSound || m_Game.Audio.HasVibration, Is.False);
+            m_Game.Audio.HasMusic = true;
+            StartAgain();
+            Assert.That(m_Game.Audio.HasMusic, Is.False, "still off after the next start");
+        }
+
+        [Test]
         public void BackGoesOneStepAtATime()
         {
             m_Shell.ToggleSettings();
